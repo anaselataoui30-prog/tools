@@ -1,0 +1,6 @@
+-{
+  "name": "Book Typesetting Studio",
+  "description": "Turn a JSON manuscript into a typeset book. Preview the pages, then export DOCX, PDF and KDP-ready files with chapters, cover and spine.",
+  "category": "Writing",
+  "keywords": ["kdp formatter", "kdp book formatting", "json to docx", "book interior generator", "ebook formatter", "novel formatting"]
+}
