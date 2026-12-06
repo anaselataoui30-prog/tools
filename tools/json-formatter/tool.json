@@ -1,0 +1,6 @@
+{
+  "name": "JSON Formatter & Validator",
+  "description": "Beautify, minify and validate JSON with exact error line and column. Private: runs in your browser.",
+  "category": "Developer",
+  "keywords": ["json formatter", "json validator", "json beautifier", "json minify", "format json online", "fix json"]
+}
