@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colophon — Typesetting Studio · JSON → DOCX / PDF / KDP</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/700.css">
+<style>
+:root{
+  --ink:#100E0C; --ink2:#16130F; --surface:#1C1814; --surface2:#241F19; --raise:#2C2620;
+  --line:#3B322A; --line2:#4C4137;
+  --text:#EFE6D8; --muted:#A2968A; --dim:#7C7266;
+  --cream:#F7F0E3; --paper:#FCF8EE; --paperCream:#F3E9D2;
+  --russet:#D2542A; --russet2:#F26A31; --amber:#E8A72C; --moss:#87A75E; --silt:#7FA8B8;
+  --teal:#1F5450; --teal2:#2E7A72; --plum:#B03A54;
+  --ok:#87A75E; --warn:#E8A72C; --bad:#E0523C; --info:#7FA8B8;
+  --rail:314px; --railR:346px; --top:62px;
+  --shadow:0 24px 60px -18px rgba(0,0,0,.85), 0 4px 14px rgba(0,0,0,.5);
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+  --ui:"Inter", system-ui, sans-serif;
+  --disp:"Fraunces", Georgia, serif;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{
+  background:var(--ink); color:var(--text); font-family:var(--ui); font-size:13px;
+  overflow:hidden; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+/* ---------- atmosphere ---------- */
+.aurora{position:fixed; inset:-20%; z-index:0; pointer-events:none; filter:blur(60px); opacity:.55}
+.aurora i{position:absolute; display:block; border-radius:50%; mix-blend-mode:screen; animation:drift 34s ease-in-out infinite}
+.aurora i:nth-child(1){width:52vw;height:52vw;left:-8vw;top:-12vw;background:radial-gradient(circle at 40% 40%, rgba(46,122,114,.55), transparent 66%)}
+.aurora i:nth-child(2){width:46vw;height:46vw;right:-6vw;top:6vh;background:radial-gradient(circle at 50% 50%, rgba(210,84,42,.42), transparent 66%);animation-delay:-9s}
+.aurora i:nth-child(3){width:40vw;height:40vw;left:34vw;bottom:-16vw;background:radial-gradient(circle at 50% 50%, rgba(232,167,44,.3), transparent 66%);animation-delay:-18s}
+.aurora i:nth-child(4){width:30vw;height:30vw;left:12vw;bottom:-8vw;background:radial-gradient(circle at 50% 50%, rgba(135,167,94,.26), transparent 66%);animation-delay:-25s}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(4vw,-3vh,0) scale(1.1)}66%{transform:translate3d(-3vw,4vh,0) scale(.94)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---------- scrollbars ---------- */
+*{scrollbar-width:thin; scrollbar-color:var(--russet) var(--ink2)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:linear-gradient(180deg,#141110,#1B1713); border-left:1px solid #2A241E}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--russet),#8E3A1E); border:3px solid transparent; background-clip:padding-box; border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--russet2),var(--amber)); background-clip:padding-box}
+::-webkit-scrollbar-corner{background:#141110}
+/* ---------- topbar ---------- */
+.topbar{position:fixed; z-index:60; top:0; left:0; right:0; height:var(--top); display:flex; align-items:center; gap:14px;
+  padding:0 14px; background:linear-gradient(180deg, rgba(16,14,12,.96), rgba(16,14,12,.82)); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--teal2) 12%,var(--russet) 42%,var(--amber) 62%,var(--moss) 82%,transparent); opacity:.7}
+.brand{display:flex;align-items:center;gap:10px;padding-right:12px;border-right:1px solid var(--line);height:36px}
+.brand svg{filter:drop-shadow(0 2px 6px rgba(210,84,42,.45))}
+.brand b{font-family:var(--disp); font-size:17px; letter-spacing:.02em; line-height:1}
+.brand span{display:block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.spacer{flex:1}
+.fmt{display:flex;gap:4px;background:var(--ink2);border:1px solid var(--line);border-radius:11px;padding:4px}
+.fmt button{display:flex;align-items:center;gap:7px;background:none;border:0;color:var(--muted);font:600 11.5px var(--ui);
+  padding:7px 12px;border-radius:8px;cursor:pointer;transition:.18s; letter-spacing:.04em}
+.fmt button:hover{color:var(--text);background:#241F19}
+.fmt button.on{color:#1A120C;background:linear-gradient(135deg,var(--amber),var(--russet2));box-shadow:0 3px 12px -3px rgba(242,106,49,.7)}
+.fmt button i{font-style:normal;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--surface2);
+  color:var(--text);font:600 12px var(--ui);padding:9px 13px;border-radius:10px;cursor:pointer;transition:.16s;white-space:nowrap}
+.btn:hover{background:var(--raise);border-color:#6A5A4C;transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.primary{background:linear-gradient(135deg,var(--russet2),var(--russet));border-color:#F0813F;color:#fff;
+  box-shadow:0 8px 22px -10px rgba(242,106,49,.95), inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.primary:hover{box-shadow:0 12px 30px -10px rgba(242,106,49,1), 0 0 0 3px rgba(232,167,44,.16)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 9px;font-size:11px;border-radius:8px}
+.btn.icon{padding:8px;width:34px;height:34px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:7px;font:600 11px var(--ui);padding:7px 11px;border-radius:99px;
+  border:1px solid var(--line2);background:var(--ink2);cursor:pointer;transition:.16s;color:var(--muted)}
+.pill:hover{border-color:var(--amber);color:var(--text)}
+.pill b{font-family:var(--mono);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px currentColor;color:var(--ok)}
+.dot.warn{background:var(--warn);color:var(--warn)} .dot.bad{background:var(--bad);color:var(--bad)}
+/* ---------- layout ---------- */
+.studio{position:fixed;top:var(--top);left:0;right:0;bottom:0;display:grid;grid-template-columns:var(--rail) 1fr var(--railR);z-index:5}
+.rail{background:linear-gradient(180deg,rgba(22,19,15,.93),rgba(16,14,12,.96));backdrop-filter:blur(8px);
+  overflow-y:auto;overflow-x:hidden;position:relative}
+#railL{border-right:1px solid var(--line)} #railR{border-left:1px solid var(--line)}
+.rail-in{padding:14px 13px 60px}
+.grp{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(36,31,25,.7),rgba(26,22,18,.55));overflow:hidden}
+.grp>h3{display:flex;align-items:center;gap:8px;font:700 10px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+  padding:11px 12px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(210,84,42,.14),transparent)}
+.grp>h3 em{font-style:normal;font-family:var(--mono);color:var(--dim);font-size:10px;letter-spacing:0}
+.grp .body{padding:11px 12px 13px;display:flex;flex-direction:column;gap:11px}
+.hint{font-size:10.5px;color:var(--dim);line-height:1.5}
+.row{display:flex;align-items:center;gap:8px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 11px var(--ui);color:var(--muted);margin-bottom:6px}
+.ctl label b{font-family:var(--mono);font-size:11px;color:var(--amber);font-weight:500}
+.ctl.bad label b{color:var(--bad)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;
+  background:linear-gradient(90deg,var(--russet) 0%,var(--amber) var(--p,50%),#332C25 var(--p,50%),#332C25 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--cream);
+  border:2px solid var(--russet);margin-top:-5px;box-shadow:0 2px 8px rgba(0,0,0,.6);transition:.15s}
+input[type=range]:hover::-webkit-slider-thumb{border-color:var(--amber);transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#332C25}
+input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--russet),var(--amber))}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--cream);border:2px solid var(--russet)}
+select,input[type=text],input[type=number],textarea{width:100%;background:var(--ink2);border:1px solid var(--line2);color:var(--text);
+  font:400 12px var(--ui);padding:8px 10px;border-radius:9px;outline:none;transition:.15s}
+textarea{font:400 12px/1.55 var(--ui);resize:vertical;min-height:62px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--amber) 50%),linear-gradient(135deg,var(--amber) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px;cursor:pointer}
+select:focus,input:focus,textarea:focus{border-color:var(--russet2);box-shadow:0 0 0 3px rgba(210,84,42,.16)}
+.seg{display:flex;background:var(--ink2);border:1px solid var(--line2);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);font:600 11px var(--ui);padding:6px 4px;border-radius:6px;cursor:pointer;transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:linear-gradient(135deg,#3A2A20,#4A3226);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(232,167,44,.35)}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:2px 0}
+.tgl span{font:600 11.5px var(--ui);color:var(--muted)}
+.tgl i{width:36px;height:20px;border-radius:99px;background:#332C25;border:1px solid var(--line2);position:relative;transition:.2s;flex:none}
+.tgl i:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:.2s}
+.tgl.on i{background:linear-gradient(135deg,var(--teal2),var(--moss));border-color:var(--moss)}
+.tgl.on i:after{left:18px;background:#0F1410}
+.tgl.on span{color:var(--text)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--ink2);color:var(--amber);font:700 14px var(--ui);cursor:pointer}
+.step button:hover{background:var(--raise)}
+.step b{font-family:var(--mono);font-size:12px;min-width:22px;text-align:center;color:var(--text)}
+/* ---------- manuscript rail ---------- */
+.src{border:1px dashed var(--line2);border-radius:12px;padding:12px;background:rgba(31,84,80,.12);transition:.2s}
+.src.drag{border-color:var(--amber);background:rgba(232,167,44,.14)}
+.src .name{font:600 12px var(--ui);color:var(--text);display:flex;align-items:center;gap:7px;word-break:break-all}
+.tag{font:600 9px var(--ui);letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border-radius:5px;
+  background:rgba(232,167,44,.16);color:var(--amber);border:1px solid rgba(232,167,44,.3)}
+.tag.moss{background:rgba(135,167,94,.16);color:var(--moss);border-color:rgba(135,167,94,.3)}
+.tag.silt{background:rgba(127,168,184,.16);color:var(--silt);border-color:rgba(127,168,184,.3)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
+.stat b{display:block;font:500 16px var(--mono);color:var(--cream);line-height:1.15}
+.stat span{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font:500 10.5px var(--ui);padding:4px 8px;border-radius:99px;background:rgba(127,168,184,.12);border:1px solid rgba(127,168,184,.28);color:var(--silt)}
+.chlist{display:flex;flex-direction:column;gap:6px;max-height:none}
+.ch{display:flex;gap:8px;align-items:flex-start;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:8px 9px;cursor:pointer;transition:.15s;position:relative}
+.ch:hover{border-color:var(--line2);background:var(--surface2)}
+.ch.on{border-color:var(--russet);box-shadow:inset 3px 0 0 var(--russet)}
+.ch.off{opacity:.42}
+.ch.dragover{border-color:var(--amber);transform:translateY(2px)}
+.ch .grip{color:var(--dim);cursor:grab;font-size:13px;line-height:1.2;user-select:none}
+.ch .n{font:500 10px var(--mono);color:var(--amber);min-width:16px}
+.ch .t{flex:1;min-width:0}
+.ch .t b{display:block;font:600 11.5px var(--ui);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .t span{font-size:10px;color:var(--dim)}
+.ch .acts{display:flex;gap:3px;opacity:0;transition:.15s}
+.ch:hover .acts{opacity:1}
+.ch .acts button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);cursor:pointer;font-size:10px}
+.ch .acts button:hover{color:var(--amber);border-color:var(--amber)}
+.check{width:15px;height:15px;border-radius:4px;border:1px solid var(--line2);background:var(--ink);flex:none;margin-top:1px;cursor:pointer;position:relative}
+.check.on{background:linear-gradient(135deg,var(--moss),var(--teal2));border-color:var(--moss)}
+.check.on:after{content:"✓";position:absolute;inset:0;font-size:10px;color:#0F1410;display:flex;align-items:center;justify-content:center;font-weight:700}
+/* ---------- stage ---------- */
+.stage{position:relative;display:flex;flex-direction:column;min-width:0;background:
+  radial-gradient(120% 80% at 50% 0%, rgba(31,84,80,.22), transparent 60%),
+  radial-gradient(90% 70% at 50% 110%, rgba(210,84,42,.14), transparent 60%), #0C0A09}
+.stagebar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
+  background:rgba(16,14,12,.7);backdrop-filter:blur(8px);flex-wrap:wrap;z-index:3}
+.views{display:flex;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.views button{background:none;border:0;color:var(--muted);font:600 11px var(--ui);padding:6px 11px;border-radius:7px;cursor:pointer;transition:.15s}
+.views button:hover{color:var(--text)}
+.views button.on{background:linear-gradient(135deg,var(--teal),#17403C);color:var(--cream);box-shadow:inset 0 0 0 1px rgba(127,168,184,.3)}
+.pager{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.pager input{width:56px;text-align:center;font-family:var(--mono);padding:5px}
+.stagebody{flex:1;overflow:auto;position:relative;display:flex;align-items:center;justify-content:center;padding:26px 20px 10px}
+.spread{display:flex;gap:0;align-items:flex-start;transition:opacity .18s, transform .18s;position:relative}
+.spread.turn{opacity:0;transform:translateX(var(--dir,14px))}
+.pg{position:relative;border-radius:2px 5px 5px 2px;box-shadow:var(--shadow);background:var(--paper);flex:none}
+.pg canvas{display:block;border-radius:inherit}
+.pg.verso{border-radius:5px 2px 2px 5px}
+.gutter{width:26px;align-self:stretch;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.06) 45%,rgba(0,0,0,.06) 55%,rgba(0,0,0,.55));
+  filter:blur(.4px);flex:none;margin:0 -1px;z-index:2;pointer-events:none}
+.pgnum{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font:500 10px var(--mono);color:var(--dim)}
+.stagefoot{border-top:1px solid var(--line);background:rgba(16,14,12,.78);padding:8px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.map{flex:1;min-width:180px;height:26px;position:relative;background:var(--ink2);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer}
+.map .seg2{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(127,168,184,.22),rgba(31,84,80,.3))}
+.map .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);opacity:.85}
+.map .cur{position:absolute;top:-1px;bottom:-1px;width:3px;background:var(--russet2);box-shadow:0 0 10px var(--russet2)}
+.map .lbl{position:absolute;left:7px;top:5px;font:500 9px var(--mono);color:var(--dim);pointer-events:none}
+.mini{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.mini b{color:var(--amber);font-weight:500}
+/* contact sheet */
+.sheetwrap{position:absolute;inset:0;overflow:auto;padding:18px}
+#sheet{display:block;margin:0 auto;cursor:pointer}
+/* cover view */
+.coverview{position:absolute;inset:0;overflow:auto;padding:20px;display:none}
+.covergrid{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.ccard{background:linear-gradient(180deg,rgba(36,31,25,.8),rgba(22,19,15,.7));border:1px solid var(--line);border-radius:14px;padding:14px}
+.ccard h4{font:700 10px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.dimgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.dim{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.dim b{display:block;font:500 15px var(--mono);color:var(--cream)}
+.dim span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.svgbox{background:#0A0908;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto}
+.svgbox svg{display:block;width:100%;height:auto;max-height:46vh}
+/* preflight */
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{display:flex;gap:8px;align-items:flex-start;background:var(--ink2);border:1px solid var(--line);border-left-width:3px;border-radius:9px;padding:7px 9px}
+.chk.pass{border-left-color:var(--ok)} .chk.warn{border-left-color:var(--warn)} .chk.fail{border-left-color:var(--bad)} .chk.info{border-left-color:var(--info)}
+.chk i{font-style:normal;font-size:11px;margin-top:1px}
+.chk.pass i{color:var(--ok)} .chk.warn i{color:var(--warn)} .chk.fail i{color:var(--bad)} .chk.info i{color:var(--info)}
+.chk b{display:block;font:600 11px var(--ui);color:var(--text)}
+.chk span{font-size:10px;color:var(--dim);line-height:1.45}
+/* modal + drawer + toast */
+.scrim{position:fixed;inset:0;background:rgba(6,5,4,.72);backdrop-filter:blur(5px);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(620px,100%);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#241F19,#171310);
+  border:1px solid var(--line2);border-radius:18px;box-shadow:0 40px 90px -20px #000;animation:pop .24s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modal header{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}
+.modal header h2{font-family:var(--disp);font-size:18px;flex:1}
+.modal .mbody{padding:16px 17px;display:flex;flex-direction:column;gap:13px}
+.modal footer{padding:13px 17px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.steps{display:flex;flex-direction:column;gap:8px}
+.stp{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);transition:.2s}
+.stp .bul{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:10px;flex:none}
+.stp.run{color:var(--text)} .stp.run .bul{border-color:var(--amber);color:var(--amber);animation:spin 1s linear infinite}
+.stp.done{color:var(--text)} .stp.done .bul{background:var(--moss);border-color:var(--moss);color:#0F1410}
+.stp.err .bul{background:var(--bad);border-color:var(--bad);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:5px;border-radius:99px;background:#332C25;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--russet),var(--amber));transition:width .3s}
+.drawer{position:fixed;top:var(--top);right:0;bottom:0;width:min(520px,100%);background:linear-gradient(180deg,#221D18,#141110);
+  border-left:1px solid var(--line2);z-index:85;display:flex;flex-direction:column;box-shadow:-30px 0 70px -20px #000;animation:slide .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.drawer header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h2{font-family:var(--disp);font-size:17px;flex:1}
+.drawer .dbody{flex:1;overflow:auto;padding:15px 16px;display:flex;flex-direction:column;gap:12px}
+.drawer footer{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end}
+#toasts{position:fixed;left:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#2A231C,#1A1613);border:1px solid var(--line2);
+  border-left:3px solid var(--amber);border-radius:11px;padding:10px 12px;box-shadow:var(--shadow);animation:tin .25s;font-size:12px}
+.toast.ok{border-left-color:var(--moss)} .toast.bad{border-left-color:var(--bad)}
+@keyframes tin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.toast button{background:none;border:1px solid var(--line2);color:var(--amber);font:600 11px var(--ui);padding:4px 9px;border-radius:7px;cursor:pointer}
+.toast button:hover{background:var(--raise)}
+/* veil */
+#veil{position:fixed;inset:0;z-index:120;background:radial-gradient(70% 60% at 50% 45%,#1B1712,#0A0908);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}
+#veil.gone{opacity:0;pointer-events:none}
+#veil p{font:600 10px var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+#veil .ln{width:180px;height:2px;background:#2A241E;overflow:hidden;border-radius:2px}
+#veil .ln i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--russet),var(--amber));animation:load 1.1s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.enter{animation:up .5s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mobtoggle{display:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media(max-width:1400px){:root{--rail:280px;--railR:314px}}
+@media(max-width:1180px){
+  .studio{grid-template-columns:1fr}
+  .rail{position:fixed;top:var(--top);bottom:0;width:min(330px,88vw);z-index:70;transition:transform .26s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 60px #000}
+  #railL{left:0;transform:translateX(-102%)} #railR{right:0;transform:translateX(102%)}
+  body.leftopen #railL,body.rightopen #railR{transform:none}
+  .mobtoggle{display:inline-flex}
+  .brand span{display:none}
+}
+@media(max-width:760px){
+  .topbar{gap:8px;padding:0 9px}
+  .brand b{font-size:15px} .fmt button{padding:6px 8px;font-size:10.5px} .fmt button i{display:none}
+  .hideSm{display:none!important}
+  .stagebody{padding:14px 8px 6px}
+  .gutter{width:14px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F26A31"/><stop offset="1" stop-color="#E8A72C"/></linearGradient></defs>
+      <path d="M16 7c3-4 8-4 9-1 1 3-2 5-4 5" fill="none" stroke="#87A75E" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 9c-5-3-11 0-11 7 0 6 5 12 11 12s11-6 11-12c0-7-6-10-11-7z" fill="url(#bg1)"/>
+      <path d="M4 20q6 3 12 0t12 0v3q-6 3-12 0t-12 0z" fill="#1F5450" opacity=".92"/>
+      <path d="M4 24q6 3 12 0t12 0" fill="none" stroke="#7FA8B8" stroke-width="1.4" opacity=".8"/>
+    </svg>
+    <div><b>Colophon</b><span>Typesetting Studio</span></div>
+  </div>
+  <button class="btn icon mobtoggle" id="tglL" title="Manuscript">☰</button>
+  <div class="spacer"></div>
+  <div class="fmt" id="fmtSel">
+    <button data-f="docx" class="on"><i>▤</i>DOCX</button>
+    <button data-f="pdf"><i>▣</i>PDF</button>
+    <button data-f="kdp"><i>◫</i>KDP</button>
+  </div>
+  <button class="btn primary" id="exportBtn">Export <span id="fmtLabel">DOCX</span></button>
+  <div class="spacer"></div>
+  <button class="pill hideSm" id="preflightPill"><span class="dot" id="pfDot"></span><span id="pfText">Preflight</span></button>
+  <button class="btn icon" id="soundBtn" title="Sound on/off">♪</button>
+  <button class="btn icon hideSm" id="helpBtn" title="Shortcuts">?</button>
+  <button class="btn icon mobtoggle" id="tglR" title="Design">✦</button>
+</header>
+
+<main class="studio">
+  <!-- LEFT -->
+  <aside class="rail" id="railL"><div class="rail-in enter" style="animation-delay:.05s">
+    <div class="grp">
+      <h3>Manuscript <em id="srcKind">sample</em></h3>
+      <div class="body">
+        <div class="src" id="drop">
+          <div class="name">📕 <span id="srcName">the-drowned-orchard.json</span></div>
+          <div class="hint" style="margin:7px 0 9px">Drop a novel JSON here, or paste it. Schema: <code>book_metadata · characters · chapters[]</code>.</div>
+          <div class="row" style="flex-wrap:wrap">
+            <button class="btn sm" id="importBtn">Import .json</button>
+            <button class="btn sm" id="pasteBtn">Paste</button>
+            <button class="btn sm ghost" id="dlJson">Save JSON</button>
+            <button class="btn sm ghost" id="resetBook">Sample</button>
+          </div>
+          <input type="file" id="fileIn" accept=".json,application/json" hidden>
+        </div>
+        <div id="valid"></div>
+        <div class="stats" id="bookStats"></div>
+      </div>
+    </div>
+    <div class="grp">
+      <h3>Book metadata</h3>
+      <div class="body">
+        <div class="ctl"><label>Title</label><input type="text" id="mTitle"></div>
+        <div class="ctl"><label>Subtitle</label><input type="text" id="mSub"></div>
+        <div class="ctl"><label>Author <b id="authorHint">for running heads</b></label><input type="text" id="mAuthor"></div>
+        <div class="ctl"><label>Setting</label><input type="text" id="mSetting"></div>
+        <div class="ctl"><label>Tropes / keywords</label><div class="chips" id="mTropes"></div></div>
+      </div>
+    </div>
+    <div class="grp">
+      <h3>Chapters <em id="chCount"></em></h3>
+      <div class="body">
+        <div class="row">
+          <input type="text" id="chSearch" placeholder="Search titles, POV, text…">
+          <select id="chSort" style="width:104px"><option value="order">Order</option><option value="title">Title</option><option value="words">Length</option></select>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn sm ghost" id="selAll">Include all</button>
+          <button class="btn sm ghost" id="selNone">Exclude all</button>
+          <button class="btn sm" id="addCh">+ Chapter</button>
+        </div>
+        <div class="chlist" id="chList"></div>
+        <div class="hint">Drag ⠿ to reorder · click a title to jump the proof · ✎ edits, ✕ deletes (with undo).</div>
+      </div>
+    </div>
+    <div class="grp">
+      <h3>Cast <em>reference</em></h3>
+      <div class="body"><div id="castList" class="checks"></div></div>
+    </div>
+  </div></aside>
+
+  <!-- CENTER -->
+  <section class="stage">
+    <div class="stagebar">
+      <div class="views" id="viewSel">
+        <button data-v="pages" class="on">Proof</button>
+        <button data-v="sheet">Contact sheet</button>
+        <button data-v="cover">Cover &amp; spine</button>
+      </div>
+      <div class="pager" id="pagerBox">
+        <button class="btn icon sm" id="prevP" title="Previous (←)">‹</button>
+        <input type="number" id="pageIn" min="1" value="1">
+        <span id="pageTot">/ 1</span>
+        <button class="btn icon sm" id="nextP" title="Next (→)">›</button>
+      </div>
+      <button class="btn sm" id="spreadBtn">Spread</button>
+      <button class="btn sm ghost" id="guidesBtn">Guides</button>
+      <div class="spacer"></div>
+      <select id="jumpCh" style="width:170px" class="hideSm"></select>
+      <div class="row" style="gap:4px">
+        <button class="btn icon sm" id="zOut">−</button>
+        <span class="mini" id="zVal">100%</span>
+        <button class="btn icon sm" id="zIn">+</button>
+        <button class="btn sm ghost" id="zFit">Fit</button>
+      </div>
+    </div>
+    <div class="stagebody" id="stageBody">
+      <div class="spread" id="spread"></div>
+      <div class="sheetwrap" id="sheetWrap" style="display:none"><canvas id="sheet"></canvas></div>
+      <div class="coverview" id="coverView"></div>
+    </div>
+    <div class="stagefoot">
+      <div class="map" id="map"><span class="lbl">SIGNATURES</span></div>
+      <div class="mini" id="footStats"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="rail" id="railR"><div class="rail-in enter" style="animation-delay:.12s" id="controls"></div></aside>
+</main>
+
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+<div id="veil">
+  <svg width="54" height="54" viewBox="0 0 32 32"><path d="M16 9c-5-3-11 0-11 7 0 6 5 12 11 12s11-6 11-12c0-7-6-10-11-7z" fill="none" stroke="#D2542A" stroke-width="1.4"/><path d="M4 20q6 3 12 0t12 0" fill="none" stroke="#7FA8B8" stroke-width="1.2"/></svg>
+  <p>Setting type…</p><div class="ln"><i></i></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════════════
+   COLOPHON — a real typesetting engine: compose → proof → DOCX / PDF / KDP
+   ══════════════════════════════════════════════════════════════════════════ */
+const $=id=>document.getElementById(id), ce=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>n.toLocaleString('en-US');
+
+/* ── 1. SEED MANUSCRIPT ─────────────────────────────────────────────────── */
+const SAMPLE={
+ book_metadata:{
+  title:"The Drowned Orchard", subtitle:"A Novel", author:"Wren Halloway",
+  blurb:"In the drought of 2026 the Wrenkill Reservoir falls forty feet, and the town it drowned comes back: the curbs of Main Street, the empty sockets of a moved cemetery, the stumps of an orchard cut down in eleven days. Nell Ashby has spent twenty-three years grafting an ark on the ridge above the taking line — three hundred and twelve apple varieties pulled out of the valley before the gates closed. She is famous for it. She is also lying. The tree at the heart of her legend, her mother’s Mercy apple, died in her hands long ago, and every stick she has sold under that name is a fraud. August Kelder returns as engineer of record to discover why his grandfather’s dam is failing. At twenty he painted the taking numbers on her door, chose two hundred and eight graves over one apple tree, and swam a flooding valley for a woman who drowned anyway. He has kept something of Nell’s alive in a wooden box for twenty-three years, and he is too much a coward to say so. They have one season of low water.",
+  tropes:["Second-chance romance","Enemies to lovers","Forced proximity","Slow burn","Small-town secrets","Grief and healing","Found family","Ticking clock","Morally gray hero","He falls first — and stays"],
+  setting:"The Wrenkill Valley, western Catskills, New York — a reservoir that drowned the town of Alder Crossing in 2003 and re-emerges during the drought of 2026. September 2026 to June 2027."
+ },
+ characters:[
+  {name:"Eleanor “Nell” Ashby",role:"Protagonist",core_wound_or_flaw:"She was eighteen and arguing in Albany while her mother drowned in the orchard rows. Keeping is the only form of love she trusts.",desire:"To make the drowned valley survive in living wood."},
+  {name:"August Kelder",role:"Love Interest",core_wound_or_flaw:"He solves things quietly, files the finding late, and mistakes discretion for decency.",desire:"To give back something he took."},
+  {name:"Ruth Ashby",role:"The dead mother",core_wound_or_flaw:"Four months to live; chose the tree over the ridge until the last morning.",desire:"To reach the gap where her daughter was waiting with the truck."},
+  {name:"Willem Kelder",role:"Antagonist",core_wound_or_flaw:"Ninety-one, lucid, unrepentant. He shortened a cutoff trench to beat a bond deadline.",desire:"To be remembered as the man who gave ninety thousand people water."},
+  {name:"Ruth “Birdie” Kelder",role:"Supporting — daughter",core_wound_or_flaw:"Named for a dead woman she has never been told about.",desire:"A father who tells her the true version."},
+  {name:"Delphine “Del” Okonkwo",role:"Supporting — apprentice",core_wound_or_flaw:"A professional reputation staked on Nell’s honesty.",desire:"An ark that is genetically real, funded, and hers."},
+  {name:"Hollis Vane",role:"Supporting — the witness",core_wound_or_flaw:"He was given the church bell to keep quiet.",desire:"To say it once, out loud, before he dies."},
+  {name:"Margaret “Meg” Sowerby",role:"Antagonist (institutional)",core_wound_or_flaw:"She protects the many by burying the one.",desire:"A dam that holds and no ghosts in the record."}
+ ],
+ chapters:[
+  {chapter_number:1,chapter_title:"Low Water",pov_character:"Nell Ashby",content:"By the twentieth of September the reservoir had fallen thirty-one feet, and Alder Crossing came up out of it in pieces. First the quarry lip, white as a knuckle. Then the stone abutments of the covered bridge, still squared, still true, the bridge itself long since burned by the clearing crew. Then Main Street, which was not a street anymore but a long gray seam running through the mud with the curbs still on it.\n\nNell Ashby had a permit. It was laminated, which struck her as funny every time she took it out of her coat: the state had laminated her permission to walk through her own childhood. FORMER RESIDENTS AND DESCENDANTS — SUNDAYS 0800–1600 — NO REMOVAL OF MATERIAL. A man from the Authority sat in a white truck at the boat ramp with a clipboard and a drone in a case, and he knew her by name now, and he always said the same thing, which was, “Cold one, Nell,” and she always said the same thing back, which was, “It’s September.”\n\nThe mud was the thing nobody had warned her about, because nobody had ever seen it before. It had been under forty feet of still water since 2003, and it had gone gray-blue and dense as cold cream, and it held everything. Her boot print at ten in the morning was still there at four in the afternoon, sharp as a cast. Walking it was like walking on the surface of something that did not want to be walked on. It gave under her heel with a sound like a mouth opening.\n\nIt smelled of iron and cellars. Not rot — there was no rot down here, no oxygen to make rot with — but of a cellar that had never had a house over it. She had smelled it the first Sunday in August and had to sit down on the quarry lip with her head between her knees for a while, and a state employee had asked if she needed water, which was a question she would be dining out on for years.\n\nShe went every Sunday. She had waited twenty-three years for a drought.\n\nUp on Bellows Road, three hundred feet above all that, her orchard was having the best year of its life. Drought made apples suffer and suffering made apples taste. Del had the crew out at first light and the bins coming in yellow and streaked and freckled, and the packing shed smelled like a cidery already, like sugar beginning to think about becoming alcohol.\n\nTHE ARK, the sign said, at the head of the drive. Hand-painted, 2003 under it. Somebody from a magazine had called it “the most important forty-one acres in American pomology,” which was the sort of thing people said when they wanted you to keep doing what you were doing without paying you. Three hundred and twelve varieties. Nineteen hundred trees. Two hundred and fourteen of them had come out of the valley in the last eleven days, cut by an eighteen-year-old girl with a grafting knife and a bread bag, running the rows while the dozers took the barns; the rest she had begged and bought and traded over two decades from old men in the next county who were dying and had nobody to leave their trees to.\n\nThere were school groups on Wednesdays. There was a mural of her on the side of the feed store in Hobart Gap, forty feet tall, in which she had a jaw she did not recognize and was holding an apple the size of a cantaloupe. There was a book with her face on it. In the book she was called the Woman Who Saved the Apples, and every time somebody used that phrase to her she felt the little cold click of the thing she did not say.\n\nAccession 001. The Mercy.\n\nShe had the label in her own handwriting, wired to a stake at the head of the second row: small, russeted, ribbed, a seam running stem to calyx like a stitched scar; leaf folded like a cupped hand; blooms late, keeps till March. Inedible in October — quince and iron and wet stone, a fruit that would take the enamel off your teeth. In February it began to give. In March it was honey.\n\nThe tree standing at that stake was a Golden Russet. She had grafted it in 2009, the spring after the last real Mercy whip she had was killed by a late freeze in a nursery bed in Ohio, and she had wired the old label to it, and she had told herself she would fix it, and then she had told a reporter it was the Mercy, and then she had sent a bundle of its wood to a nursery in Vermont, and then to sixty more.\n\nDel came up the row with a bin on her hip and her phone in her other hand, filming, because Del filmed everything and four hundred thousand people watched her wrap a graft.\n\n“Geneva says yes,” Del said. “Full panel. Ninety-six accessions this round, whole collection by spring. They’ll fingerprint everything, publish the identities, put us in the National Heritage Collection with a permanent endowment line.” She stopped. She had that stillness she got when she was happy and did not want to spook it. “Nell. It means the ark stops being a story about you and starts being a fact.”\n\nA bird went over. Somewhere down the hill a truck downshifted.\n\n“Sure,” Nell said.\n\n“Sure?”\n\n“Send them the wood.”\n\nShe had thought — she had genuinely thought, in the way you can think a thing for years without ever once looking straight at it — that there would be more time. That she would find the real tree, that some old man in Schoharie would call and say come look at this thing in my hedge, and she would go, and it would be the Mercy, and she would fix the record before anybody had to know it had ever been broken.\n\nThat was Tuesday. On Thursday the letter came.\n\nIt came the way all of them came now, by email and then by certified mail, from the Wrenkill Water Authority, and it had a header she had read a thousand times in her capacity as the person who owned the last farm above the taking line: NOTICE OF EMERGENCY DRAWDOWN AND TEMPORARY MONITORING EASEMENT. Seepage at the downstream toe. Sand boil. Precautionary. Access required for piezometer installation, upper pool, parcel 411-B.\n\n411. Her father’s parcel number. The number painted on their doorframe in 2003 in a hand she had known better than her own.\n\nAt the bottom, the engineer of record.\n\nA. KELDER, P.E. — Kelder Group, Newburgh.\n\nShe read it standing up in the packing shed with a bin of Kings against her hip, and then she set the bin down very carefully, because her hands had stopped being reliable, and she stood there for a while looking at the four letters of that name the way you look at a word in a language you used to speak.\n\nSunday she went down.\n\nThe water was at thirty-eight feet now, the lowest since they closed the gates, and the whole upper valley was open to the sky. She walked the old roadbed with her permit in her fist. She passed the socket where the war memorial had stood. She passed the four rectangular holes of the cemetery, empty as pulled teeth, two hundred and eight people moved up the hill in a hurry in the summer of 2003 while a state inspector counted boxes.\n\nShe turned up the lane toward the dooryard, and there was a man in her mother’s kitchen.\n\nThat was what it was. The house had been taken down to the sill in August of 2003 — sanitary clearance, everything removed to two feet below pool — but the slab was there, and the sill timbers, and the gray linoleum inside the sill line, and the fieldstone step. A man in a white hard hat and chest waders stood on the linoleum with a level rod, and a drill crew was working a hundred yards off at the spring, and he was writing something on a clipboard in the exact place where the stove had been.\n\nHe was forty-three years old. He had a short gray beard and glasses fogged at the bottom edge and he held his left shoulder a little wrong, the way he had held it since the autumn of 2003, and Nell knew him from thirty feet away the way you know a letter of the alphabet.\n\nHe looked up. He took the glasses off, which was a thing he did when he needed to see something.\n\n“Nell,” he said.\n\nThe mud made its small mouth-sound under her boot. She had rehearsed this for twenty-three years, in the truck, in the keeping room, at three in the morning; she had a speech, she had several, she had one that began with the word murderer and one that began with the word coward, and every single one of them went out of her like water out of a cracked bucket.\n\n“You’re in her kitchen,” she said.\n\n“I know where I am.”\n\n“Then you’re the only one. Everybody else calls it a reservoir.”\n\nAugust Kelder set the rod down against the doorframe, against the place where the pencil marks were, and she watched him see them, and she watched him decide not to look at them again.\n\n“They’ve sent me to find out why the dam is failing,” he said.\n\n“Then you’d better hurry,” Nell said. “You people were never on time.”"},
+  {chapter_number:2,chapter_title:"The Engineer of Record",pov_character:"August Kelder",content:"The boil had appeared on the ninth of September, in a farmer’s hayfield eleven hundred feet below the toe of the embankment, and it had done the one thing a boil must never do, which was run cloudy.\n\nAugust had the photograph on his phone. He had looked at it perhaps four hundred times: a low dome of sand the size of a dinner plate, water pulsing up through it in a slow heartbeat, and in the water the faint milky bloom of clay that had no business being there. Clear water is a nuisance. Cloudy water is the dam leaving.\n\nHe had been retained on a Monday, by a board that had spent twenty years not retaining Kelder Group because the name on the proposal was the name on the dedication stone, and had now run out of engineers who knew where the instrumentation was buried. He had said yes in under a minute. His father had said, over the phone, from Florida, “You understand what you’ll find.”\n\n“I understand what I’ll look for.”\n\n“August.”\n\n“It’s a hundred and forty-eight feet of earthfill, Dad. It doesn’t have feelings.”\n\nHe had rented the old Prewitt place on Ridge Road because there was no hotel in Hobart Gap, only a motor court with a raccoon problem, and because the Prewitt place had a second bedroom, which was the entire reason his daughter was living with him for the school year. Sylvie had taken the Lisbon posting and Birdie had declined, at fifteen, with a completeness that August recognized from his own adolescence: a refusal so total it had no edges to argue with.\n\nBirdie had her headphones on at the kitchen table on Monday night, doing geometry at a level of aggression he found impressive.\n\n“There’s a lady here whose whole town drowned,” she said, without looking up. “Like, the actual town. It’s under the water and now it’s not.”\n\n“I know.”\n\n“She has an orchard with three hundred kinds of apples. There’s a mural of her at the feed store. It’s a really bad mural. Her face is, like, a concept.”\n\n“I’ve seen it.”\n\n“I’m going to interview her for the show.”\n\nHe put a bowl down in front of her. “Don’t ambush people.”\n\n“I’m not ambushing, I’m asking. That’s the whole difference between journalism and Dad.”\n\nHe went out on the porch then, because he needed to be somewhere his face wasn’t required. Below him the valley was a long silver dish with a gray rind around it, and out in the rind the lights of his drill rig burned all night, and beyond that, up on the shoulder of the hill, there was a single high window he could see from here, and he knew whose it was, and he had known it the first night without being told.\n\nHe counted things when he was anxious. Fence posts. Rivets. On Monday he had counted the seventeen piezometers on the crest and then, standing in the dark, the four seconds between the rig’s hammer falls, over and over, until Birdie came out and said, “You’re doing the thing,” and he had stopped.\n\nIn 2003 he had been twenty years old and had held a paintbrush.\n\nThat was the job his grandfather gave him, because it was the job that could not be screwed up structurally: parcel numbers and the taking elevation, painted on every doorframe in the valley in white enamel, so that the clearing crews and the sanitation inspectors and the photographers from Albany could all agree on what was going under. He had painted six hundred and eleven buildings. He had gotten good at the four. He could still do the shape of it with his finger on a fogged window: the diagonal, the crossbar, the little kick at the bottom.\n\n411, on the Ashby doorframe, at chest height, on the sixth of August. The girl had come out onto the step with a knife in her hand and a strip of green bark in her teeth, because she was doing something to a tree that he did not understand yet, and she had said, “If you paint over her marks I’ll kill you.”\n\nHe had painted around the pencil marks. It had taken him forty minutes to do a job that took four, and she had watched the whole time from the step with her chin on her knees, and at the end she had spat the bark out and said, “All right,” and that had been the beginning of everything.\n\nShe taught him to graft in the sugar bush at the end of that August. She was eighteen. She had a way of holding a knife that made you understand it was a tool for joining and not for cutting. She let him try on a wild seedling, and he made a slope four inches long and hacked the tongue backwards, and she laughed so hard she had to sit down in the leaf litter, and then she took his hands and turned them and said, “Thin. Long. Once. You’re not opening a door, you’re introducing two people.”\n\nHe had thought about that sentence, off and on, for twenty-three years.\n\nOn Wednesday the drill crew hit the void.\n\nHe was standing at the rod box when Baz came up the slope with his hard hat pushed back and his face wrong. Eighty-two feet down in the foundation, at the station where the cutoff trench was supposed to be keyed eight feet into sound bedrock, the auger had dropped eleven inches under its own weight and the return water had gone the color of weak coffee.\n\nAugust had the as-builts in the truck. He had had them since June, four rolls of Mylar in a cardboard tube, his grandfather’s firm’s original drawings, and he had studied them the way you study a face in a photograph of a family you have been told is happy. Sheet 7 of 41. Foundation cutoff, station 4+00 to 6+50. Detail 7A: trench bottom to be founded on sound rock, minimum eight feet embedment, subject to inspection by the Engineer.\n\nAnd clipped to it, in a paper clip that had rusted into a single brown object, the daily logs for the last two weeks of October 2003. Concrete poured into a trench that the logs said had been dewatered and inspected, on a day when the rainfall record said two and a half inches, by an inspector whose initials appeared on eleven other sheets in a hand that August had spent his professional life recognizing on birthday cards.\n\nW.K.\n\nHis grandfather had inspected his own cutoff. His grandfather had shortened it, or poured it wet, or both, and twenty-three years later the water had found the seam and was carrying the mountain out through it one cloudy teaspoon at a time.\n\nHe sat in the truck with the door open and his feet in the mud and he did the arithmetic he had been avoiding since Monday, which was not the arithmetic of seepage but of who he was.\n\nMeg Sowerby called at four. Chief counsel, sixty-two, a voice like a hand on your elbow.\n\n“Tell me it’s the conduit collar.”\n\n“It’s the foundation.”\n\n“Preliminary.”\n\n“Preliminary,” he agreed, and heard himself say it, and understood that he had just done the thing his family had always done, which was to put a soft word in front of a hard fact and hope the soft word would breed.\n\n“Phase Two,” she said. “We’ll fold the foundation into Phase Two. August, I have a bond issue in November and ninety thousand people who drink this. If you write the word defect this week, we lose the financing, and if we lose the financing we lose the repair, and if we lose the repair, Hobart Gap gets a flood wave with eleven minutes of warning. Tell me the order of your virtues. Take your time. I’ve had twenty-three years.”\n\nHe drove down to the dooryard on Thursday, alone, to log the old spring, because the spring was where the foundation seepage would show first and because he was a coward with a legitimate errand.\n\nThe orchard terrace was above him, twelve acres of stumps in rows. They had cut everything at four feet — chain time, chain wear, a crew paid by the acre. Twenty-three years under water had turned the cut faces black and slick and hard as slate, and they stood there in their rows like a congregation that had been asked to kneel and never got up again.\n\nExcept at the south corner, where there was no stump.\n\nThere was a socket. A ring of root collar, gray, silted to the brim, twenty-six inches across, with the crew’s chainsaw scar across it and, below the scar, around the base, the little angled cuts where somebody had taken the water sprouts off with a knife. He had made those cuts. Too long, the slopes. She would have said, thin, long, once, and he had done long and thick and twice, kneeling in the wet grass at four in the morning on the twelfth of September with his grandfather’s flood behind him and a bread bag inside his coat.\n\nHe crouched by the socket for a long time.\n\nThere was a tree in Newburgh, against the south brick wall of the garage of a house he had kept in a divorce because the tree was in the yard. Fourteen feet wide, trained flat, in a wooden box on skids that he had built at thirty-one and moved twice. He had root-pruned it every third winter to keep it alive in a container, and he had never planted it in the ground, not once, not in Zurich where it had come over bare-root in a suitcase wrapped in wet newspaper, not in Queens where it had lived in a half-barrel on a fire escape and lost its leader when the barrel went over in a windstorm, not in Newburgh where there was a perfectly good lawn.\n\nHe had told himself this was because the box let him move it if the wall got too hot. That was a lie of a very high order, the kind you build a life inside. He had never planted it because planting it would have meant deciding where it was allowed to live, and there was only one place it was allowed to live, and he was not permitted to go there.\n\nHe had eleven hundred photographs of that tree. He had a notebook for every year. He had a daughter he had named Ruth.\n\nHe stood up in the mud of the valley he had helped to drown, and he took the spring reading, and he wrote it down in a hand that was steady because hands are the last thing to go, and he told himself the same thing he had told himself in 2004 and 2011 and 2019: not yet. Not like this. Not while she looks at you like that.\n\nOn Friday at dusk he climbed Bellows Road with the easement in a folder, and the ark opened up on his left, row after row after row of trees in fruit, more kinds of apple than existed in most countries, and the light came through them sideways and made the whole hillside look like something being forgiven.\n\nHe stopped at the gate. There was a woman in the fourth row with a knife on a lanyard and a bin at her feet, and she had seen him, and she did not come down the row, and he did not go up it.\n\nHe counted the fence posts. There were nine."},
+  {chapter_number:3,chapter_title:"Three Hundred and Twelve",pov_character:"Nell Ashby",content:"The easement was four pages long and asked for eleven feet of her hillside, and Nell read every word of it standing at her own kitchen counter with her boots still on, because sitting down would have felt like settling in.\n\nAugust Kelder sat on the other side of the counter on the stool where Cal used to sit, and he had his glasses on and his folder open and his hands flat on either side of it, and he did not fill the silence. That was new. At twenty he had filled every silence in the world. At twenty he had explained things to her — hydraulics, his grandfather, the necessity of the project — with a bright desperate energy she had mistaken for certainty and which she now, at forty-one, recognized as a boy talking to keep from being asked a question.\n\n“Three wells,” he said. “Twenty-four-inch casing, sixty feet. We read them weekly. The access road’s already there; we won’t widen it.”\n\n“Weekly.”\n\n“Daily during drawdown. Weekly after.”\n\n“So you’ll be on my hill every day until Christmas.”\n\n“Yes.”\n\nShe looked at the top of his head. He had a cowlick still, at the crown, gray now, and she was furious at herself for the small warm lurch of recognition, the body’s treason, the way it kept its own records without consulting her.\n\n“I’ll sign it,” she said, “on one condition. You walk the readings with me. Every one. I want to see what you write down.”\n\nHis head came up.\n\n“You wrote things down in 2003,” she said. “You had a list. I’d like to be present for the writing.”\n\nSomething moved behind his face and was put away. “All right.”\n\n“That’s it? No legal department?”\n\n“My legal department would advise me to say no.”\n\n“And?”\n\n“I’m not going to say no to you again,” he said, and then he closed the folder, and left, and she stood at the counter for a long minute with her heart going like a bird in a box.\n\nThe town meeting was Tuesday in the Hobart Gap fire hall, under the fluorescent lights that made everybody look recently deceased. Two hundred people in folding chairs. A banner: WAVERLEY HOSE CO. NO. 1, EST. 1951. On the wall, the photographs of the trucks, and behind the trucks in the oldest one, if you knew to look, a street that no longer existed.\n\nNell sat in the back with Del and Hollis Vane. Hollis was eighty-one and smelled of the peppermints he lived on, and he had been born in a house on Water Street in 1945 and had watched a man in a hard hat paint a number on it, and he had never once in twenty-three years said a word to her about that summer beyond the weather.\n\n“Look at all these people,” he said. “Half of them moved here from the city and they’re mad about the view.”\n\n“The view’s a lake, Hollis.”\n\n“The view’s a lid,” he said.\n\nThe Authority’s man ran a slideshow. Drawdown, precautionary, robust monitoring, repair alternatives, timeline. Then Meg Sowerby stood up in a gray suit and said the word temporary nine times, and Nell counted, and by the seventh she was standing.\n\n“My mother’s house is out there,” she said. “It’s out there for the first time since I was eighteen. What’s the refill date?”\n\n“Ms. Ashby, the pool will be restored on completion of—”\n\n“What’s the date.”\n\nMeg looked at her for a moment with something that was not unkindness. “The gates close in March,” she said. “The fifteenth, if the melt’s normal. That’s the operating license. It isn’t a decision anybody in this room gets to make.”\n\nMarch fifteenth. Twenty-three years and six months.\n\nNell sat down. Del put a hand on her forearm and left it there, which was Del’s entire vocabulary of comfort and was enough.\n\nAfterward, in the parking lot, in the smell of wet asphalt and somebody’s idling diesel, August came out with his folder under his arm and stopped six feet from her, which she noticed, because he had always known exactly how far away six feet was.\n\n“You asked the only real question in there,” he said.\n\n“I asked a date. You people had eleven days for a whole town and you couldn’t manage a date then either.”\n\nHe took that. He stood in the parking lot and took it, and a car door slammed, and the fire hall lights went off behind him and left them in the dark of a lot with one sodium bulb.\n\n“The gates were closed three days early,” he said. “You know that.”\n\n“I know it rained. I know your grandfather said the word unprecedented in a hearing while my mother was still in the rows.” Her voice came out level and terrible. “She had until the fifteenth. Everybody signed a paper. She had until the fifteenth and she got the twelfth.”\n\n“Yes,” he said.\n\nJust that. No context, no hydrology, no return period. She had been ready for the hydrology. She had a whole architecture of rage built to hold up under hydrology, and he had knocked out the load-bearing wall by agreeing with her, and she stood there swaying.\n\n“Don’t,” she said. “Don’t you dare be honest with me now.”\n\nHollis’s truck went by on the road, and behind them, up on the ridge, the bell rang.\n\nIt rang wrong. It always rang wrong. Hollis had it in his barn on a timber frame he’d built in 2004, an 1857 Meneely bronze out of the Alder Crossing church, six hundred pounds of it, and he had no rope-and-wheel, just a chain and a lever and his own old weight, so the bell never swung properly; it was struck instead of rung, and it made a sound like a church being interrupted.\n\nAugust turned his head at the sound and did not turn it back for a while.\n\n“They saved the bell,” he said.\n\n“They saved two hundred and eight grandmothers and a bell,” Nell said. “That was the list. My mother’s tree was on it in June and off it in August. Your grandfather said a tree wasn’t infrastructure.” She heard her own voice go up and hated it. “She had four months to live. She’d been told in June. She wasn’t staying because she was stubborn, she was staying because there was one living thing in that valley she was responsible for and you people struck it off a list to save eleven thousand dollars on a tree spade.”\n\n“I know what it cost,” August said. “I made the trade.”\n\n“You were twenty.”\n\n“I was the one holding the pen.”\n\nShe had not known that. Twenty-three years, and she had not known that; she had blamed the old man, the Authority, the state, the century. She stood in the parking lot with her hands opening and closing and the sodium bulb buzzing and she understood that she was going to have to rebuild the whole architecture, and that she did not want to, and that she was going to.\n\n“Get off my hill,” she said, and got in the truck.\n\nHe was on her hill at seven the next morning, and every morning after, and she walked with him.\n\nThat was the shape the autumn took. She met him at the head of the access road with her knife on its lanyard because she never went anywhere without it, and they went down to well one and he dropped the tape and called the number and she watched him write it. 1,203.4. 1,202.9. 1,201.6. She learned the vocabulary against her will: piezometric head, toe drain, turbidity, factor of safety. He learned to hand her the tape without asking. They said perhaps four hundred words a day and every one of them was load-bearing.\n\nOn the fourth morning he said, “Your knee.”\n\n“What about it.”\n\n“You go down the slope on the right leg every time. You did that at eighteen.”\n\n“I fell off a tractor at twelve,” she said. “You were there.”\n\n“I carried you up the lane.”\n\n“You dropped me in the nettles.”\n\n“You said, and I quote, put me down, I’m not a sack.”\n\nShe laughed. One syllable, out of her before she could stop it, and the sound of it in the cold air was so unfamiliar that she looked around as if it had come from somebody else, and August Kelder stood on her hillside with a measuring tape in his hand and looked at her like a man who has just been handed something he had given up asking for.\n\nThat evening Del spread the sampling kit on the packing-shed bench: ninety-six paper envelopes, a barcode printer, a leaf punch.\n\n“Geneva wants dormant wood in December, but I’m doing leaf tissue now for the panel,” Del said. “We label, we seal, we ship. Nell, when this comes back, every tree in this ark has a name that can’t be argued with. Nobody can ever call it a story about you again.”\n\nNell punched leaves. Her hands did it. Row two, stake one, accession 001, and the leaf was not folded like a cupped hand, it was flat and glossy and slightly cupped at the tip like every Golden Russet leaf in the world, and she folded it into the envelope and sealed it and set it in the box with the other ninety-five.\n\nLater, after Del went home, she went out with a headlamp to the nursery bed behind the shed where she kept the working stock, and she crouched at the end of row four and looked at the whip she had grafted in April, the last of the last, the Mercy scion she had traded a hundred dollars and a case of cider for from a man in Ohio who had a hedge he swore was old.\n\nThe union had callused beautifully. The bud had pushed two inches in June. And in July it had gone black, and in August the bark below the union had slipped, and now in October it stood there like a little gray finger pointing at her.\n\nShe had told Del it was taking. She had told the man from the magazine it was taking. She had told herself, for eleven months, in the specific way you can tell yourself something while looking directly at the opposite, that it was taking.\n\nNell put her forehead on her knees, in the dark, in the dirt, in the middle of three hundred and twelve varieties and nineteen hundred trees and forty feet of mural, and she said, out loud, to nobody, “Mama, I can’t find you.”\n\nUp on the ridge, Hollis struck the bell. Once. Wrong."},
+  {chapter_number:4,chapter_title:"As Built",pov_character:"August Kelder",content:"The void at station 5+20 turned out to be nine feet long.\n\nThey found it with a camera on a push rod, dropping through the casing into the dark of the foundation, and August stood in the trailer at two in the morning watching a monitor while a hundred and forty-eight feet of embankment sat overhead in the black like an animal breathing.\n\nThe picture was not dramatic. That was what nobody understood about the way dams die. There was no crack, no chasm. There was a gray wall of concrete and then, at the bottom of it, a soft brown lip where the concrete stopped and the mud began, and a slow shimmer of moving water carrying fines out of the mountain.\n\nDetail 7A said eight feet into sound rock. The camera said the trench had been landed on eighteen inches of stiff clay and grouted and blessed and covered.\n\n“Baz,” August said. “How long have we got?”\n\nBaz had been drilling dams since before August could drive. He took his hat off and put it on the table, which was the most frightening thing August had seen all year.\n\n“Depends on the pool,” he said. “You keep it down where it is, you got months. You put it back up to twelve-fourteen with that lip in there—” He turned his hand over. “Could be a week. Could be Tuesday.”\n\nAugust wrote the finding at four in the morning in the rented kitchen with Birdie’s geometry homework next to his elbow. He wrote it in the flat voice they teach you: Observed conditions at the foundation cutoff are inconsistent with the record drawings. The consistency of the observed seepage regime with a shortened or unkeyed cutoff suggests a construction-era defect rather than a change in operating conditions.\n\nThen he sat looking at the sentence for eleven minutes and did not delete it and did not send it.\n\nHe was forty-three. He had a license with his name on it in a font his grandfather had chosen. He had a firm with nineteen employees, eleven of whom had children, and a professional liability policy that would fight a construction-defect finding for six years and then settle, and a name that was on a bronze plaque at the crest of the dam: KELDER DAM — W. KELDER, CHIEF ENGINEER — 2003.\n\nAnd he had a daughter who had asked him, in the car on the way up from Newburgh in August, whether he was proud of it.\n\n“Of what?”\n\n“The dam. Grandpa Willem’s dam.”\n\n“It’s a good dam,” he had said, which was the first lie of the autumn and the smallest, and it had cost nothing, and it had bought him eleven miles of quiet.\n\nBirdie came down at six in her coat over her pajamas because she had figured out that if she came down early enough he would still be at the table and would talk.\n\n“You’ve been up all night.”\n\n“I’ve been up some of the night.”\n\n“Is it going to break?”\n\nHe looked at her. Fifteen, hair like a haystack, her mother’s chin, his mother’s hands. He thought: I could say it’s complicated. I could say nobody can predict that. Both true. Both the family trade.\n\n“If we don’t fix the foundation and we put the water back, it could fail,” he said. “If it fails, this town has about eleven minutes.”\n\nBirdie sat down slowly.\n\n“Okay,” she said. “So we fix it.”\n\n“So we fix it.”\n\n“And that means saying Grandpa Willem messed up.”\n\n“It means saying what’s down there.”\n\nShe was quiet. Then: “You know what’s weird about you? You measure rooms when you’re lying.”\n\n“I don’t—”\n\n“You did it in the lawyer’s office. You did it at Mom’s. You’re doing it now.” She pointed at his eyes going along the ceiling line. “You’re looking for how big the thing is that you’re not saying.”\n\nHe put his hands flat on the table.\n\n“I’ll think about that,” he said.\n\n“Cool,” said Birdie. “Journalism.”\n\nShe got her interview on Saturday. Nell Ashby said yes to a fifteen-year-old with a phone in a way she had said no to two magazines and a documentary crew, and August stood in the packing shed with his back to the door and pretended to read a laminated pest-management chart while it happened.\n\n“Okay, so,” Birdie said, in a voice a full octave lower than her real one, “this is Birdie, and I’m at the Ark, in Hobart Gap, which is above the Wrenkill Reservoir, which is currently, like, forty feet down, and I’m with Nell Ashby, who saved three hundred and twelve kinds of apples from a drowned town. Nell, what does an apple taste like that nobody’s ever tasted?”\n\nThere was a pause with a shape to it.\n\n“It tastes like a place,” Nell said. “That’s not mystical. Flavor’s chemistry and chemistry’s soil and weather. There’s a variety called the Alder Bitter that was grown on exactly eleven acres on earth, all of them under sixty feet of water, and it tastes like the shale it came out of. You can’t get it anywhere else. You can grow the tree anywhere else and it won’t be the same fruit. So when a valley goes under, it isn’t just houses. It’s a set of flavors that can never happen again.”\n\n“And you got them out.”\n\n“I got wood out,” Nell said. “Wood’s a promise. You still have to keep it for twenty years.”\n\nAugust looked at the chart. PEST THRESHOLDS. CODLING MOTH. He read the word threshold eleven times.\n\n“Is there one that’s, like, the rarest?” Birdie asked. “The white whale?”\n\n“One,” Nell said.\n\n“Can I see it?”\n\n“Not today,” said Nell, and her voice did something on the second word, a small dry click, and August felt the hair rise on his forearms because he had heard that click before, in himself, every time somebody asked to see the box in the garage.\n\nAfterward, while Birdie packed her cables, Nell said to him, not looking at him, “She’s got your hands.”\n\n“She’s got her mother’s chin, thank God.”\n\n“What’s her name? Birdie’s a nickname.”\n\n“She’s been Birdie since she was two. She called every bird a bird. Pigeons, hawks, the turkey at Thanksgiving. Just bird.” He heard himself talking too fast and stopped.\n\nNell was pulling her knife lanyard over her head to hang it on the nail by the door. “Well,” she said. “Bird’s a good name for a kid who won’t leave.”\n\nHe walked down into the valley on Sunday with the permit he had issued himself, which was a corruption so minor nobody would ever notice it, and he walked Main Street.\n\nHe had never done it. In 2003 there had been no time and after 2003 there had been no water low enough, and now here it was: the curbs, the storm-drain grates still bolted to nothing, the four steps up to the pharmacy with the brass threshold strip still in the concrete, worn in the middle by sixty years of feet.\n\nAt the corner of Main and Water there was a foundation with a doorframe stub, and on the stub, in white enamel that had spent twenty-three years in the dark, the number was still there. 411. His own four, with the little kick at the bottom.\n\nHe stood in front of it and let himself remember the twelfth of September properly, which he did perhaps twice a year, on purpose, the way you check a wound to see if it is still yours.\n\n04:10, the phone. His grandfather’s voice, absolutely calm: We’re closing. Get to the crest.\n\n04:40, the gates, and the sound of the river changing its mind.\n\n05:30, the barricade at the gap, and a state trooper with rain running off his hat brim saying the valley’s clear, son, it’s on the manifest, and August saying there’s a woman at 411 with cancer, she’s on the list to be moved Thursday, and the trooper saying I can’t let you past this cone.\n\n05:50, going over the bank anyway, down the quarry cut, with a hundred feet of half-inch rope from his grandfather’s truck.\n\n06:20, the swim. The dip at the covered bridge was a lake with a current in it, and the current was the thing he had not understood at twenty: that a valley filling is not a bathtub, it is a river with nowhere to go. The rope went out of his hands. The cold went into his collarbone like a nail.\n\n06:40, the dooryard. Water in the kitchen, six inches, moving. The stove floating a little, lifting and setting down like something breathing. He called. He went room to room in a house he had painted a number on and he called her name and the house said it back to him.\n\nThen the rows. He went up the orchard rows against the current because she would go up, she would go up, and at the trellis at the top row the water took him sideways and put him under a wire and rolled him and he came up two hundred yards away with his shoulder broken and his mouth full of the valley.\n\n07:15, the drill crew at the quarry, a rope around his chest, a man’s face very close saying don’t you quit, don’t you quit, buddy.\n\nAlbany Med, five days. Core temp 89.4 on admission. And his grandfather sitting in the chair by the window with his hat on his knee saying, You were at the crest all night. That’s what the log says. That’s what everybody says. Nobody’s going to sue a boy who was at the crest.\n\nThey found Ruth Ashby on the sixteenth, in the rows, at the top, tangled in the trellis wire, four hundred yards uphill of her house. The report said: One resident, refusing evacuation, presumed at residence at time of closure.\n\nThe water was rising toward Main Street now in his memory and in the valley both, and August stood on the curb with his hands hanging and understood the exact geometry of his life: he had spent twenty-three years being the man who was at the crest.\n\nHe called his grandfather that night. Willem Kelder was ninety-one and lived in a facility in Kingston with a window facing the parking lot and a mind like a set of calipers.\n\n“August.” No hello. “Is it the cutoff.”\n\nThe old man had known. Of course he had known. He had known for twenty-three years, the way you know about a tumor you have decided not to biopsy.\n\n“It’s the cutoff.”\n\n“Station five,” Willem said. “There’s a lens of clay at five. I landed on it. It was October, the bond closed on the thirty-first, and I had eleven hundred yards of trench and a frost line coming down. I made an engineering judgment.”\n\n“You landed a hundred-and-forty-eight-foot dam on mud.”\n\n“I landed it on a judgment.” A dry sound that might have been a laugh. “And I would make it again, because the alternative was no dam, and no dam is a town with no water and a valley with no flood control. You want the confession, August? Here. I loved the dam more than the town. Write it down. You’re the only one who’ll believe it.”\n\nAugust stood in the dark kitchen with the phone against his ear.\n\n“And the twelfth of September,” he said.\n\n“A storm of record. Unprecedented.”\n\n“Nine inches in thirty hours. It’s in the atlas. It’s a fifty-year storm, Grandpa. You closed three days early to save your embankment and you left a woman in the rows.”\n\nA long silence, and in it August could hear the parking lot, a car door, a gull.\n\n“You put the graves first,” Willem said. “Two hundred and eight people out of the ground before the water. You did that. You’d do it again. Don’t come to me at ninety-one for absolution, boy, I’m not a priest, I’m an engineer.”\n\nThe line clicked.\n\nAugust set the phone down. Out the window, up on the shoulder of the hill, one high window was lit, and he stood and looked at it, and he thought about the box on skids in Newburgh, and about the sentence he had written at four in the morning and not sent, and he understood, with the clarity of a man reading his own chart, that he was standing at the exact station where his grandfather had landed on mud.\n\nHe opened the laptop. He attached the camera log, the as-built sheet, the rainfall record, the daily logs with the rusted paper clip.\n\nHe did not send it. Not that night.\n\nBut he did not delete it either, and in the morning he told Baz to schedule the coring for Phase One, and he wrote in his own field book, in ink, in his own hand: Foundation defect, construction era. See 7A. A.K."}
+ ],
+ _sample:true, _excerpt:"Excerpt · chapters 1–4 of 15"
+};
+
+/* ── 2. CONSTANTS ───────────────────────────────────────────────────────── */
+const TRIMS=[
+ {id:"5x8",w:5,h:8,label:"5 × 8 in — mass market"},
+ {id:"5.25x8",w:5.25,h:8,label:"5.25 × 8 in"},
+ {id:"5.5x8.5",w:5.5,h:8.5,label:"5.5 × 8.5 in — trade"},
+ {id:"6x9",w:6,h:9,label:"6 × 9 in — standard novel"},
+ {id:"6.14x9.21",w:6.14,h:9.21,label:"6.14 × 9.21 in"},
+ {id:"6.69x9.61",w:6.69,h:9.61,label:"6.69 × 9.61 in"},
+ {id:"7x10",w:7,h:10,label:"7 × 10 in — large print"},
+ {id:"7.5x9.25",w:7.5,h:9.25,label:"7.5 × 9.25 in"},
+ {id:"8x10",w:8,h:10,label:"8 × 10 in"},
+ {id:"8.5x11",w:8.5,h:11,label:"8.5 × 11 in — workbook"}
+];
+const FACES={
+ garamond:{label:"EB Garamond",css:'"EB Garamond"',pkg:"@fontsource/eb-garamond@5",slug:"eb-garamond",w:{reg:400,it:400,bold:600},pdf:"EBGaramond"},
+ lora:{label:"Lora",css:'"Lora"',pkg:"@fontsource/lora@5",slug:"lora",w:{reg:400,it:400,bold:700},pdf:"Lora"},
+ baskerville:{label:"Libre Baskerville",css:'"Libre Baskerville"',pkg:"@fontsource/libre-baskerville@5",slug:"libre-baskerville",w:{reg:400,it:400,bold:700},pdf:"LibreBaskerville"}
+};
+const DISPFACE={label:"Fraunces",css:'"Fraunces"',pkg:"@fontsource/fraunces@5",slug:"fraunces",w:{reg:700,it:700,bold:700},pdf:"Fraunces"};
+const ORNAMENTS=[{id:"stars",label:"⁂ Asterisks"},{id:"dots",label:"• • • Dots"},{id:"leaf",label:"Orchard leaf"},{id:"diamond",label:"Diamond & rules"},{id:"rule",label:"Short rule"},{id:"space",label:"Blank line"}];
+const PAPER={white:{label:"White",thick:.002252,tint:"#FCF8EE"},cream:{label:"Cream",thick:.0025,tint:"#F3E9D2"}};
+const NUMWORDS=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+const numWord=n=>n<=20?NUMWORDS[n]:(n<30?"twenty-"+NUMWORDS[n-20]:(n<40?"thirty"+(n%30?"-"+NUMWORDS[n-30]:""):String(n)));
+const roman=n=>{const m=[[1000,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]];let s="";for(const[v,r]of m)while(n>=v){s+=r;n-=v}return s;};
+
+const DEFAULT={
+ trim:"6x9",paper:"cream",padEven:true,
+ mIn:.875,mOut:.625,mTop:.75,mBottom:.75,mirror:true,
+ face:"garamond",size:11.5,lead:1.42,indent:1.25,align:"justify",hyphen:false,
+ dropCap:true,dropLines:3,titleFace:"book",chapStyle:"label",sink:.9,recto:true,showPov:false,origNums:false,
+ ornament:"leaf",breakSpace:1.9,ruleAfterTitle:true,
+ heads:true,headVerso:"author",headRecto:"title",folio:"bottom-outside",
+ fmHalf:true,fmTitle:true,fmCopy:true,fmDed:true,fmEpi:false,fmToc:true,
+ bmAbout:true,bmAck:true,bmColophon:true,
+ author:"",dedication:"For everyone who went up the lane.",
+ epigraph:"“Thin. Long. Once. You’re not opening a door, you’re introducing two people.”",epiAttr:"— from the sugar bush, August 2003",
+ imprint:"Colophon Press · Hobart Gap, New York",
+ about:"Wren Halloway writes about water, orchards, and the people who keep things too long. The Drowned Orchard is the first novel of the Wrenkill Valley cycle. She lives in the western Catskills with a bad house, a good dog, and eleven acres of dry ground above the taking line.",
+ ack:"For the drill crews who work at night. For the grafters who send wood to strangers. For everyone who has ever opened a letter twenty-three years late.",
+ price:16.99,embed:true
+};
+const PRESETS={
+ novel:{name:"KDP novel · 6×9",patch:{trim:"6x9",paper:"cream",size:11.5,lead:1.42,mIn:.875,mOut:.625,mTop:.75,mBottom:.75,face:"garamond",dropCap:true,chapStyle:"label",ornament:"leaf",indent:1.25}},
+ trade:{name:"Trade · 5.5×8.5",patch:{trim:"5.5x8.5",paper:"white",size:10.5,lead:1.38,mIn:.75,mOut:.5,mTop:.65,mBottom:.65,face:"baskerville",dropCap:false,chapStyle:"numeral",ornament:"stars",indent:1.1}},
+ pocket:{name:"Pocket · 5×8",patch:{trim:"5x8",paper:"cream",size:10,lead:1.34,mIn:.75,mOut:.5,mTop:.6,mBottom:.6,face:"garamond",dropCap:true,dropLines:2,chapStyle:"word",ornament:"dots",indent:1}},
+ large:{name:"Large print · 7×10",patch:{trim:"7x10",paper:"white",size:16,lead:1.5,mIn:1,mOut:.75,mTop:.85,mBottom:.85,face:"lora",dropCap:false,chapStyle:"title",ornament:"rule",indent:1.5}}
+};
+
+/* ── 3. STATE ───────────────────────────────────────────────────────────── */
+let book=JSON.parse(JSON.stringify(SAMPLE));
+let D=Object.assign({},DEFAULT);
+let userPresets={};
+let UI={view:"pages",spread:true,zoom:1,page:0,guides:false,sound:true,fmt:"docx",search:"",sort:"order"};
+let excluded=new Set();
+let DOC={pages:[],stats:{},chapterPages:[],checks:[]};
+let composeTimer=null,saveTimer=null;
+
+function persist(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{
+ localStorage.setItem("colophon.v1",JSON.stringify({book,D,UI:{view:UI.view,spread:UI.spread,zoom:UI.zoom,sound:UI.sound,fmt:UI.fmt},excluded:[...excluded],userPresets}));
+}catch(e){}},420);}
+function restore(){try{const s=JSON.parse(localStorage.getItem("colophon.v1")||"null");if(!s)return;
+ if(s.book&&s.book.chapters)book=s.book; if(s.D)D=Object.assign({},DEFAULT,s.D);
+ if(s.UI)Object.assign(UI,s.UI); if(s.excluded)excluded=new Set(s.excluded); if(s.userPresets)userPresets=s.userPresets;
+}catch(e){}}
+restore();
+
+/* ── 4. SOUND (tied to visible actions only) ────────────────────────────── */
+let AC=null;
+function sfx(kind){
+ if(!UI.sound)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume();
+  const t=AC.currentTime, g=AC.createGain(); g.connect(AC.destination);
+  if(kind==="page"){
+   const len=.26,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<d.length;i++){const e=1-i/d.length;d[i]=(Math.random()*2-1)*e*e*.6;}
+   const src=AC.createBufferSource();src.buffer=buf;
+   const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=1900;f.Q.value=.7;
+   src.connect(f);f.connect(g);g.gain.setValueAtTime(.075,t);g.gain.exponentialRampToValueAtTime(.001,t+len);src.start(t);
+  }else if(kind==="tick"){
+   const o=AC.createOscillator();o.type="triangle";o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(520,t+.05);
+   o.connect(g);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.start(t);o.stop(t+.08);
+  }else if(kind==="press"){
+   const o=AC.createOscillator();o.type="sine";o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(62,t+.24);
+   o.connect(g);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32);
+   const len=.18,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)*.4;
+   const s2=AC.createBufferSource();s2.buffer=buf;const g2=AC.createGain();g2.gain.value=.05;s2.connect(g2);g2.connect(AC.destination);s2.start(t);
+  }
+ }catch(e){}
+}
+
+/* ── 5. METRICS + COMPOSITION ENGINE ────────────────────────────────────── */
+const mcv=document.createElement("canvas"), mctx=mcv.getContext("2d");
+let mcache=new Map(), mfontkey="";
+function faceOf(kind){ return kind==="disp"?DISPFACE:FACES[D.face]; }
+function fontStr(kind,size){
+ const f=faceOf(kind);
+ const w=kind==="bold"||kind==="disp"?f.w.bold:f.w.reg;
+ const it=kind==="it"?"italic ":"";
+ return `${it}${w} ${size}px ${f.css}, Georgia, serif`;
+}
+function measure(s,kind,size){
+ const key=kind+"|"+size+"|"+s;
+ let v=mcache.get(key); if(v!==undefined)return v;
+ mctx.font=fontStr(kind,size);
+ if("fontKerning" in mctx)mctx.fontKerning="none";
+ if("fontVariantLigatures" in mctx)mctx.fontVariantLigatures="none";
+ v=mctx.measureText(s).width; mcache.set(key,v); return v;
+}
+function activeChapters(){ return book.chapters.map((c,i)=>({c,i})).filter(o=>!excluded.has(o.i)); }
+function wordCount(t){ return (t||"").trim().split(/\s+/).filter(Boolean).length; }
+
+function hyphenate(w){
+ if(w.length<7||!/^[A-Za-z]+$/.test(w))return null;
+ const lw=w.toLowerCase(), V="aeiouy";
+ for(let i=w.length-3;i>=3;i--){
+  const a=lw[i-1],b=lw[i],c=lw[i+1];
+  if(!V.includes(a)&&V.includes(b)&&!V.includes(c)&&!(a==="q"&&b==="u")){
+   if(["th","ch","sh","ph","wh","ck","ng","qu"].includes(lw.substr(i-1,2)))continue;
+   return [w.slice(0,i)+"-",w.slice(i)];
+  }
+ }
+ return null;
+}
+
+function compose(){
+ const t0=performance.now();
+ const trim=TRIMS.find(t=>t.id===D.trim)||TRIMS[3];
+ const W=trim.w*72,H=trim.h*72;
+ const MI=D.mIn*72,MO=D.mOut*72,MT=D.mTop*72,MB=D.mBottom*72;
+ const cw=W-MI-MO, chh=H-MT-MB;
+ const size=D.size, lead=size*D.lead, indent=D.indent*size;
+ const author=D.author||book.book_metadata.author||"";
+ const title=book.book_metadata.title||"Untitled";
+ const chapters=activeChapters();
+ const pages=[]; const chapterPages=[];
+ const key=mfontkey=D.face+"|"+size; if(mcache.size>60000)mcache.clear();
+
+ function mk(kind,extra){
+  const i=pages.length, recto=i%2===0;
+  const p=Object.assign({i,kind,recto,x0:recto?MI:MO,y0:MT,cw,ch:H-MB,items:[],open:false,chapter:null,folio:null,head:null,num:null},extra||{});
+  pages.push(p); return p;
+ }
+ function words(p,arr,y,kind,sz){ if(arr.length)p.items.push({k:"w",y,size:sz,face:kind,words:arr}); }
+ function lineOf(txt,limit,kind,sz){ // greedy wrap → array of word arrays
+  const ws=txt.split(/\s+/).filter(Boolean), out=[]; let cur=[],w=0; const sp=measure(" ",kind,sz);
+  for(let i=0;i<ws.length;i++){
+   const ww=measure(ws[i],kind,sz), add=cur.length?sp+ww:ww;
+   if(w+add>limit&&cur.length){
+    if(D.hyphen&&ww<limit){const h=hyphenate(ws[i]);
+     if(h&&w+(cur.length?sp:0)+measure(h[0],kind,sz)<=limit){cur.push({s:h[0],w:measure(h[0],kind,sz)});out.push(cur);cur=[{s:h[1],w:measure(h[1],kind,sz)}];w=cur[0].w;continue;}}
+    out.push(cur);cur=[{s:ws[i],w:ww}];w=ww;
+   }else{cur.push({s:ws[i],w:ww});w+=add;}
+  }
+  if(cur.length)out.push(cur);
+  return out;
+ }
+ function place(p,lines,y,kind,sz,lh,firstIndent,capW,capLines,justify){
+  // returns new y; lays out with justification
+  for(let li=0;li<lines.length;li++){
+   const L=lines[li]; let x=p.x0;
+   const isFirstParaLine=li===0&&firstIndent>0;
+   const capInset=(li<capLines)?capW:0;
+   x+=capInset+(isFirstParaLine?firstIndent:0);
+   const limit=p.x0+p.cw-x;
+   const nat=L.reduce((a,b)=>a+b.w,0);
+   const gaps=L.length-1;
+   const last=li===lines.length-1;
+   let sp=measure(" ",kind,sz);
+   if(justify&&D.align==="justify"&&!last&&gaps>0){ sp=Math.max(sp,(limit-nat)/gaps); }
+   const arr=[]; let cx=x;
+   for(let k=0;k<L.length;k++){arr.push({s:L[k].s,x:cx,w:L[k].w});cx+=L[k].w+sp;}
+   words(p,arr,y,kind,sz); y+=lh;
+  }
+  return y;
+ }
+ function centerText(p,txt,y,kind,sz,track){
+  track=track||0;
+  const chars=[...txt]; let tot=0; const ws=chars.map(c=>{const w=measure(c,kind,sz);tot+=w+track;return w;}); tot-=track;
+  let x=p.x0+(p.cw-tot)/2; const arr=[];
+  chars.forEach((c,i)=>{arr.push({s:c,x,w:ws[i]});x+=ws[i]+track;});
+  words(p,arr,y,kind,sz); return tot;
+ }
+ function orn(p,y,scale){
+  const cx=p.x0+p.cw/2, s=scale||size*.62;
+  if(D.ornament==="stars"){centerText(p,"*   *   *",y,"reg",size*.95,0);}
+  else if(D.ornament==="dots"){p.items.push({k:"orn",type:"dots",cx,y:y-size*.28,s});}
+  else if(D.ornament==="leaf"){p.items.push({k:"orn",type:"leaf",cx,y:y-size*.3,s});}
+  else if(D.ornament==="diamond"){p.items.push({k:"orn",type:"diamond",cx,y:y-size*.3,s});}
+  else if(D.ornament==="rule"){p.items.push({k:"rule",x:cx-p.cw*.13,y:y-size*.3,w:p.cw*.26,h:.6});}
+ }
+ const minL=2;
+ function flow(p,y,paras){ // paras: [{text,first,cap}]
+  for(const para of paras){
+   const capOn=para.cap&&D.dropCap;
+   const capChar=capOn?para.text.charAt(0):"";
+   const capSize=capOn?lead*D.dropLines*.86:0;
+   const capW=capOn?measure(capChar,"reg",capSize)+size*.14:0;
+   const body=capOn?para.text.slice(1):para.text;
+   const firstIndent=(para.first||capOn)?0:indent;
+   // build lines with varying widths for drop cap
+   let lines;
+   if(capOn){
+    const ws=body.split(/\s+/).filter(Boolean); const sp=measure(" ",D.face==="x"?"reg":"reg",size);
+    lines=[];let cur=[],w=0,li=0;
+    const limFor=n=>p.cw-(n<D.dropLines?capW:0)-(n===0?0:0);
+    for(let i=0;i<ws.length;i++){
+     const ww=measure(ws[i],"reg",size), add=cur.length?sp+ww:ww, lim=limFor(li);
+     if(w+add>lim&&cur.length){lines.push(cur);li++;cur=[{s:ws[i],w:ww}];w=ww;}
+     else{cur.push({s:ws[i],w:ww});w+=add;}
+    }
+    if(cur.length)lines.push(cur);
+   }else{
+    const txt=para.text;
+    const ws=txt.split(/\s+/).filter(Boolean); const sp=measure(" ","reg",size);
+    lines=[];let cur=[],w=0;
+    for(let i=0;i<ws.length;i++){
+     const ww=measure(ws[i],"reg",size), lim=p.cw-(lines.length===0?firstIndent:0), add=cur.length?sp+ww:ww;
+     if(w+add>lim&&cur.length){lines.push(cur);cur=[{s:ws[i],w:ww}];w=ww;}
+     else{cur.push({s:ws[i],w:ww});w+=add;}
+    }
+    if(cur.length)lines.push(cur);
+   }
+   if(!lines.length)continue;
+   let idx=0;
+   while(idx<lines.length){
+    const avail=Math.floor((p.ch-y+lead*.18)/lead);
+    if(avail<1){p=mk("body",{chapter:p.chapter});y=p.y0;}
+    let take=Math.min(avail,lines.length-idx);
+    const remain=lines.length-idx;
+    if(remain>take){
+     if(take<minL){p=mk("body",{chapter:p.chapter});y=p.y0;continue;}
+     if(remain-take<minL)take=remain-minL;
+     if(take<1){p=mk("body",{chapter:p.chapter});y=p.y0;continue;}
+    }
+    const chunk=lines.slice(idx,idx+take);
+    const startIdx=idx;
+    if(capOn&&startIdx===0){
+     const capBase=y+lead*(D.dropLines-1);
+     words(p,[{s:capChar,x:p.x0,w:measure(capChar,"reg",capSize)}],capBase,"reg",capSize);
+    }
+    // place chunk
+    let yy=y;
+    for(let li=0;li<chunk.length;li++){
+     const global=idx+li, L=chunk[li];
+     let x=p.x0+((capOn&&global<D.dropLines)?capW:0)+((global===0&&!capOn)?firstIndent:0);
+     const limit=p.x0+p.cw-x, nat=L.reduce((a,b)=>a+b.w,0), gaps=L.length-1;
+     const isLast=global===lines.length-1;
+     let sp=measure(" ","reg",size);
+     if(D.align==="justify"&&!isLast&&gaps>0)sp=Math.max(sp,(limit-nat)/gaps);
+     const arr=[];let cx=x;
+     for(const wd of L){arr.push({s:wd.s,x:cx,w:wd.w});cx+=wd.w+sp;}
+     words(p,arr,yy,"reg",size); yy+=lead;
+    }
+    y=yy; idx+=take;
+    if(idx<lines.length){p=mk("body",{chapter:p.chapter});y=p.y0;}
+   }
+  }
+  return {p,y};
+ }
+ /* — front matter — */
+ if(D.fmHalf){const p=mk("front",{sub:"half"});centerText(p,title.toUpperCase(),H*.36,"disp",size*1.5,size*.1);}
+ if(D.fmTitle){
+  const p=mk("front",{sub:"title"});
+  const tl=lineOf(title,p.cw*.92,"disp",size*2.1); let y=H*.30;
+  tl.forEach(L=>{const tot=L.reduce((a,b)=>a+b.w,0)+measure(" ","disp",size*2.1)*(L.length-1);let x=p.x0+(p.cw-tot)/2;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+measure(" ","disp",size*2.1);});words(p,arr,y,"disp",size*2.1);y+=size*2.35;});
+  if(book.book_metadata.subtitle){y+=size*.3;centerText(p,book.book_metadata.subtitle,y,"it",size*1.05);y+=size*2;}
+  y+=size*1.2; p.items.push({k:"rule",x:p.x0+p.cw*.36,y,w:p.cw*.28,h:.7}); y+=size*2.4;
+  centerText(p,(author||"").toUpperCase(),y,"reg",size*1.15,size*.14);
+  if(D.imprint){centerText(p,D.imprint,H-MB-size*.4,"reg",size*.78);
+   p.items.push({k:"orn",type:"leaf",cx:p.x0+p.cw/2,y:H-MB-size*2.1,s:size*.5});}
+ }
+ if(D.fmCopy){
+  const p=mk("front",{sub:"copy"}); let y=H*.56; const s=size*.8, lh=s*1.5;
+  const yr=new Date().getFullYear();
+  const lines=[
+   `${title}${book.book_metadata.subtitle?" — "+book.book_metadata.subtitle:""}`,
+   `Copyright © ${yr} ${author||"the author"}. All rights reserved.`,
+   `No part of this book may be reproduced in any form without written permission from the publisher, except for brief quotations in reviews.`,
+   `This is a work of fiction. Names, characters, places, and incidents are products of the author’s imagination or are used fictitiously. Any resemblance to actual persons, living or dead, events, or locales is entirely coincidental.`,
+   `First edition · ${yr}`,`${D.imprint||""}`,
+   `Interior design & typesetting: Colophon Typesetting Studio`,
+   `ISBN: (assign in KDP) · Library of Congress: (optional)`,
+   `Printed in the United States of America`
+  ].filter(Boolean);
+  lines.forEach(tx=>{const ls=lineOf(tx,p.cw,"reg",s);ls.forEach(L=>{let x=p.x0;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+measure(" ","reg",s);});words(p,arr,y,"reg",s);y+=lh;});y+=lh*.35;});
+ }
+ if(D.fmDed&&D.dedication.trim()){
+  const p=mk("front",{sub:"ded"});const ls=lineOf(D.dedication,p.cw*.7,"it",size*1.05);let y=H*.38;
+  ls.forEach(L=>{const tot=L.reduce((a,b)=>a+b.w,0)+measure(" ","it",size*1.05)*(L.length-1);let x=p.x0+(p.cw-tot)/2;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+measure(" ","it",size*1.05);});words(p,arr,y,"it",size*1.05);y+=size*1.6;});
+ }
+ if(D.fmEpi&&D.epigraph.trim()){
+  const p=mk("front",{sub:"epi"});const ls=lineOf(D.epigraph,p.cw*.74,"it",size*1.02);let y=H*.36;
+  ls.forEach(L=>{const tot=L.reduce((a,b)=>a+b.w,0)+measure(" ","it",size*1.02)*(L.length-1);let x=p.x0+(p.cw-tot)/2;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+measure(" ","it",size*1.02);});words(p,arr,y,"it",size*1.02);y+=size*1.55;});
+  if(D.epiAttr){y+=size*.5;centerText(p,D.epiAttr,y,"reg",size*.85);}
+ }
+ let tocPages=[];
+ if(D.fmToc&&chapters.length){
+  const lh=size*1.85; let p=mk("front",{sub:"toc"}); let y=p.y0+size*1.2;
+  centerText(p,"CONTENTS",y,"disp",size*1.25,size*.16); y+=size*2.6;
+  chapters.forEach((o,n)=>{
+   if(y>p.ch-lh){p=mk("front",{sub:"toc"});y=p.y0+size*1.2;}
+   tocPages.push({p,y,n});y+=lh;
+  });
+ }
+ /* — body — */
+ chapters.forEach((o,n)=>{
+  const num=D.origNums?(o.c.chapter_number||n+1):n+1;
+  if(D.recto&&pages.length%2===1)mk("blank");
+  const p=mk("body",{open:true,chapter:o.i,num});
+  chapterPages.push({idx:o.i,n,num,title:o.c.chapter_title||("Chapter "+num),page:p.i});
+  let y=p.y0+D.sink*72;
+  const style=D.chapStyle, tf=D.titleFace==="disp"?"disp":"bold";
+  if(style==="label"||style==="word"||style==="numeral"){
+   const lab=style==="label"?("CHAPTER "+numWord(num).toUpperCase()):style==="word"?numWord(num).toUpperCase():String(num);
+   centerText(p,lab,y,"reg",size*.8,size*.22); y+=size*2.1;
+  }
+  if(style!=="none"){
+   const ts=size*1.5, tl=lineOf(o.c.chapter_title||"",p.cw*.94,tf,ts);
+   tl.forEach(L=>{const sp=measure(" ",tf,ts);const tot=L.reduce((a,b)=>a+b.w,0)+sp*(L.length-1);let x=p.x0+(p.cw-tot)/2;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+sp;});words(p,arr,y,tf,ts);y+=ts*1.24;});
+  }
+  if(D.ruleAfterTitle){y+=size*.5;orn(p,y,size*.5);y+=size*1.1;}
+  if(D.showPov&&o.c.pov_character){y+=size*.4;centerText(p,"POV · "+o.c.pov_character,y,"it",size*.8);y+=size*1.1;}
+  y+=lead*1.35;
+  const blocks=(o.c.content||"").split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
+  const paras=[]; let first=true;
+  blocks.forEach(b=>{
+   if(/^(#\s*\*\s*\*|\*\s*\*\s*|---|—|⁂|\* \* \*)$/.test(b)){paras.push({brk:true});first=true;return;}
+   paras.push({text:b.replace(/\n/g," "),first,cap:first});first=false;
+  });
+  // flow with scene breaks
+  let cur=p, cy=y, buf=[];
+  const flush=()=>{if(!buf.length)return;const r=flow(cur,cy,buf);cur=r.p;cy=r.y;buf=[];};
+  paras.forEach(pa=>{
+   if(pa.brk){flush();
+    if(cy+lead*D.breakSpace>cur.ch){cur=mk("body",{chapter:o.i});cy=cur.y0;}
+    orn(cur,cy+lead*D.breakSpace*.55);cy+=lead*D.breakSpace;return;}
+   buf.push(pa);
+  });
+  flush();
+ });
+ /* — back matter — */
+ const backSection=(headTxt,txt)=>{
+  if(D.recto&&pages.length%2===1)mk("blank");
+  let p=mk("back",{open:true}); let yy=p.y0+D.sink*72;
+  centerText(p,headTxt.toUpperCase(),yy,"disp",size*1.2,size*.14); yy+=size*2.6;
+  const paras=(txt||"").split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map((t,i)=>({text:t,first:i===0}));
+  const r=flow(p,yy,paras);
+ };
+ if(D.bmAbout&&D.about.trim())backSection("About the Author",D.about);
+ if(D.bmAck&&D.ack.trim())backSection("Acknowledgments",D.ack);
+ if(D.bmColophon){
+  if(D.recto&&pages.length%2===1)mk("blank");
+  const p=mk("back",{sub:"colophon"});
+  const txt=[`This book was set in ${FACES[D.face].label}${D.titleFace==="disp"?" with Fraunces display":""} at ${D.size} pt on ${D.lead.toFixed(2)} leading, in a ${trim.w} × ${trim.h} inch page.`,
+   `The text block measures ${Math.round(cw)} × ${Math.round(chh)} points with ${D.mIn}″ inside and ${D.mOut}″ outside margins.`,
+   `${pages.length+1} pages · ${chapters.length} chapters · composed in Colophon Typesetting Studio.`];
+  let yy=H*.62;
+  txt.forEach(t=>{const ls=lineOf(t,p.cw*.8,"it",size*.85);ls.forEach(L=>{const sp=measure(" ","it",size*.85);const tot=L.reduce((a,b)=>a+b.w,0)+sp*(L.length-1);let x=p.x0+(p.cw-tot)/2;const arr=[];L.forEach(w=>{arr.push({s:w.s,x,w:w.w});x+=w.w+sp;});words(p,arr,yy,"it",size*.85);yy+=size*1.35;});yy+=size*.5;});
+  p.items.push({k:"orn",type:"leaf",cx:p.x0+p.cw/2,y:H*.58,s:size*.7});
+ }
+ if(D.padEven&&pages.length%2===1)mk("blank");
+ /* — folios, heads, numbering — */
+ let bodyStart=pages.findIndex(p=>p.kind==="body");
+ if(bodyStart<0)bodyStart=pages.length;
+ let arab=0,rom=0;
+ pages.forEach(p=>{
+  if(p.kind==="blank"){return;}
+  if(p.i<bodyStart){rom++;p.num={label:roman(rom),arabic:false};}
+  else{arab++;p.num={label:String(arab),arabic:true};}
+  const showFolio=!(p.kind==="front"&&["half","title","copy","ded","epi"].includes(p.sub))&&!p.open;
+  if(showFolio&&D.folio!=="none")p.folio={text:p.num.label,pos:D.folio};
+  if(D.heads&&!p.open&&p.kind!=="front"){
+   const src=m=>m==="author"?(author||""):m==="title"?title:m==="chapter"?(chapterPages.find(c=>c.idx===p.chapter)||{}).title||"":"";
+   p.head={verso:src(D.headVerso),recto:src(D.headRecto)};
+  }
+ });
+ // TOC fill
+ tocPages.forEach(t=>{
+  const cp=chapterPages[t.n]; if(!cp)return;
+  const pg=pages[cp.page], label=pg.num?pg.num.label:"";
+  const s=size*.98, numTxt=String(cp.num)+".  "+cp.title;
+  const nw=measure(numTxt,"reg",s), pw=measure(label,"reg",s), dotw=measure(".","reg",s);
+  const arr=[];let x=t.p.x0;
+  [...numTxt].forEach(()=>{});
+  let cx=x; for(const ch of numTxt){const w=measure(ch,"reg",s);arr.push({s:ch,x:cx,w});cx+=w;}
+  const gapStart=x+nw+size*.4, gapEnd=t.p.x0+t.p.cw-pw-size*.4;
+  const dots=Math.max(0,Math.floor((gapEnd-gapStart)/dotw));
+  cx=gapStart; for(let i=0;i<dots;i++){arr.push({s:".",x:cx,w:dotw});cx+=dotw;}
+  cx=t.p.x0+t.p.cw-pw; for(const ch of label){const w=measure(ch,"reg",s);arr.push({s:ch,x:cx,w});cx+=w;}
+  words(t.p,arr,t.y,"reg",s);
+ });
+ const words_=chapters.reduce((a,o)=>a+wordCount(o.c.content),0);
+ const stats={words:words_,chapters:chapters.length,pages:pages.length,body:pages.length-bodyStart,
+  chars:chapters.reduce((a,o)=>a+(o.c.content||"").length,0),
+  spine:pages.length*PAPER[D.paper].thick,trim,readMin:Math.round(words_/230),cw,chh,MI,MO,MT,MB,W,H,
+  composeMs:Math.round(performance.now()-t0)};
+ DOC={pages,stats,chapterPages,checks:preflight(stats)};
+ return DOC;
+}
+
+/* ── 6. PREFLIGHT ───────────────────────────────────────────────────────── */
+function gutterMin(n){return n<=150?.375:n<=300?.5:n<=500?.625:n<=700?.75:.875;}
+function printCost(n){return n<110?2.30:1.00+.012*n;}
+function preflight(s){
+ const c=[];const add=(st,label,detail)=>c.push({st,label,detail});
+ add("pass","Trim size supported",`${s.trim.w} × ${s.trim.h} in is a KDP paperback trim.`);
+ if(s.pages<24)add("fail","Below minimum page count",`KDP paperbacks need at least 24 pages. You have ${s.pages}. Increase type size, leading, or trim.`);
+ else if(s.pages>828)add("fail","Above maximum page count",`${s.pages} pages exceeds the 828-page paperback limit.`);
+ else add("pass","Page count in range",`${s.pages} pages · ${s.body} body pages.`);
+ const gm=gutterMin(s.pages);
+ if(D.mIn+.001<gm)add("fail","Inside margin too small",`At ${s.pages} pages KDP requires ≥ ${gm}″ inside (gutter). Currently ${D.mIn}″.`);
+ else add("pass","Gutter clears KDP minimum",`${D.mIn}″ inside vs ${gm}″ required at this page count.`);
+ const minEdge=Math.min(D.mOut,D.mTop,D.mBottom);
+ if(minEdge<.25)add("fail","Edge margin under 0.25″",`Outside/top/bottom must be at least 0.25″ for a no-bleed interior. Minimum is ${minEdge}″.`);
+ else add("pass","Edge margins safe",`Smallest outside margin ${minEdge}″ ≥ 0.25″.`);
+ if(s.pages%2)add("warn","Odd page count",`Printers end on a recto; “pad to even” adds a final blank. Currently ${s.pages}.`);
+ else add("pass","Even page count",`${s.pages} pages — clean signature end.`);
+ if(s.pages<79)add("info","Spine text not allowed",`KDP permits spine text only at 79+ pages. Yours is ${s.spine.toFixed(3)}″ (${s.pages} pp).`);
+ else add("pass","Spine text eligible",`${s.spine.toFixed(3)}″ spine on ${PAPER[D.paper].label.toLowerCase()} stock.`);
+ add(D.embed?"pass":"warn",D.embed?"Fonts will be embedded":"Core fonts (not embedded)",D.embed?"TrueType fonts are pulled from the Fontsource CDN, rebuilt from WOFF and embedded as FontFile2.":"KDP requires embedded fonts — enable embedding or export DOCX.");
+ if(D.size<9)add("warn","Very small body type",`${D.size} pt is below comfortable reading size for fiction.`);
+ if(!book.book_metadata.title||!(D.author||book.book_metadata.author))add("warn","Metadata incomplete","Title and author feed the running heads, PDF metadata and KDP fields.");
+ else add("pass","Metadata complete","Title, author and blurb present for KDP fields.");
+ const blanks=DOC.pages?DOC.pages.filter(p=>p.kind==="blank").length:0;
+ if(blanks)add("info",`${blanks} intentional blank page${blanks>1?"s":""}`,"Inserted so chapters open recto. They carry no folio or running head.");
+ return c;
+}
+
+/* ── 7. PAGE RENDERER (canvas) ──────────────────────────────────────────── */
+function drawOrn(ctx,type,cx,y,s,color){
+ ctx.save();ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.5,s*.07);
+ if(type==="dots"){for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(cx+i*s*1.1,y,s*.16,0,7);ctx.fill();}}
+ else if(type==="leaf"){
+  const w=s*1.15,h=s*.52;
+  ctx.beginPath();ctx.moveTo(cx-w,y);ctx.bezierCurveTo(cx-w*.35,y-h,cx+w*.35,y-h,cx+w,y);
+  ctx.bezierCurveTo(cx+w*.35,y+h,cx-w*.35,y+h,cx-w,y);ctx.fill();
+  ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(cx-w*1.9,y);ctx.lineTo(cx-w*1.25,y);ctx.moveTo(cx+w*1.25,y);ctx.lineTo(cx+w*1.9,y);ctx.stroke();
+ }else if(type==="diamond"){
+  ctx.beginPath();ctx.moveTo(cx,y-s*.42);ctx.lineTo(cx+s*.42,y);ctx.lineTo(cx,y+s*.42);ctx.lineTo(cx-s*.42,y);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(cx-s*2.6,y);ctx.lineTo(cx-s*.85,y);ctx.moveTo(cx+s*.85,y);ctx.lineTo(cx+s*2.6,y);ctx.stroke();
+ }
+ ctx.restore();
+}
+function renderPage(cv,p,scale,opt){
+ opt=opt||{};const s=DOC.stats,W=s.W,H=s.H,dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.round(W*scale*dpr);cv.height=Math.round(H*scale*dpr);
+ cv.style.width=(W*scale)+"px";cv.style.height=(H*scale)+"px";
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+ ctx.fillStyle=PAPER[D.paper].tint;ctx.fillRect(0,0,W,H);
+ // paper fibre
+ if(!opt.thumb){
+  ctx.save();ctx.globalAlpha=.035;ctx.strokeStyle="#8B7B60";ctx.lineWidth=.4;
+  for(let i=0;i<26;i++){const y=(i*H/26)+((p.i*7)%13);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y+((i%3)-1)*2);ctx.stroke();}
+  ctx.restore();
+  const g=ctx.createLinearGradient(p.recto?0:W,0,p.recto?W*.14:W*.86,0);
+  g.addColorStop(0,"rgba(90,70,45,.16)");g.addColorStop(1,"rgba(90,70,45,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ }
+ const ink="#1A1712";
+ if(opt.blocks){
+  ctx.fillStyle="rgba(30,25,18,.62)";
+  p.items.forEach(it=>{
+   if(it.k==="w"){it.words.forEach(w=>{ctx.fillRect(w.x,it.y-it.size*.68,Math.max(.4,w.w),Math.max(.5,it.size*.62));});}
+   else if(it.k==="rule")ctx.fillRect(it.x,it.y,it.w,Math.max(.4,it.h));
+   else if(it.k==="orn")ctx.fillRect(it.cx-it.s*1.6,it.y-it.s*.3,it.s*3.2,it.s*.6);
+  });
+ }else{
+  p.items.forEach(it=>{
+   if(it.k==="w"){
+    ctx.font=fontStr(it.face,it.size);ctx.textBaseline="alphabetic";ctx.fillStyle=ink;
+    if("fontKerning" in ctx)ctx.fontKerning="none";
+    if("fontVariantLigatures" in ctx)ctx.fontVariantLigatures="none";
+    it.words.forEach(w=>ctx.fillText(w.s,w.x,it.y));
+   }else if(it.k==="rule"){ctx.fillStyle=ink;ctx.fillRect(it.x,it.y,it.w,it.h);}
+   else if(it.k==="orn")drawOrn(ctx,it.type,it.cx,it.y,it.s,ink);
+  });
+ }
+ // running head + folio
+ const hs=DOC.stats.trim?D.size*.78:9;
+ if(p.head&&!opt.thumb){
+  const txt=p.recto?p.head.recto:p.head.verso;
+  if(txt){
+   ctx.font=fontStr("reg",hs);ctx.fillStyle="rgba(26,23,18,.62)";
+   const chars=[...txt.toUpperCase()];const tr=hs*.12;
+   let tot=0;const ws=chars.map(c=>{const w=measure(c,"reg",hs);tot+=w+tr;return w;});tot-=tr;
+   const topFolio=D.folio.startsWith("top");
+   let x=topFolio?p.x0+(p.cw-tot)/2:(p.recto?p.x0+p.cw-tot:p.x0);
+   const y=s.MT-hs*1.5;
+   chars.forEach((c,i)=>{ctx.fillText(c,x,y);x+=ws[i]+tr;});
+  }
+ }
+ if(p.folio&&!opt.thumb){
+  ctx.font=fontStr("reg",D.size*.85);ctx.fillStyle="rgba(26,23,18,.78)";
+  const tw=measure(p.folio.text,"reg",D.size*.85);
+  let x=p.x0+(p.cw-tw)/2,y=H-s.MB+D.size*1.9;
+  if(p.folio.pos.endsWith("outside"))x=p.recto?p.x0+p.cw-tw:p.x0;
+  if(p.folio.pos.startsWith("top")){y=s.MT-hs*1.5;x=p.recto?p.x0+p.cw-tw:p.x0;}
+  ctx.fillText(p.folio.text,x,y);
+ }
+ if(UI.guides&&!opt.thumb){
+  ctx.save();ctx.strokeStyle="rgba(210,84,42,.55)";ctx.lineWidth=.5;ctx.setLineDash([3,3]);
+  ctx.strokeRect(s.MI,s.MT,s.cw,s.chh);
+  ctx.strokeStyle="rgba(127,168,184,.4)";ctx.setLineDash([1,3]);
+  for(let y=p.y0+D.size*D.lead;y<p.ch;y+=D.size*D.lead){ctx.beginPath();ctx.moveTo(p.x0,y);ctx.lineTo(p.x0+p.cw,y);ctx.stroke();}
+  ctx.restore();
+ }
+ if(p.kind==="blank"&&!opt.thumb){
+  ctx.fillStyle="rgba(26,23,18,.18)";ctx.font=fontStr("it",D.size*.8);
+  const t="this page intentionally left blank";const tw=measure(t,"it",D.size*.8);
+  ctx.fillText(t,(W-tw)/2,H*.5);
+ }
+}
+
+/* ── 8. UI: CONTROL RAIL ────────────────────────────────────────────────── */
+const CONTROLS=[
+ {g:"Presets",n:"01",items:[{t:"presets"}]},
+ {g:"Format & stock",n:"02",items:[
+  {t:"select",k:"trim",label:"Trim size",opts:TRIMS.map(t=>({v:t.id,l:t.label}))},
+  {t:"seg",k:"paper",label:"Paper stock",opts:[{v:"white",l:"White"},{v:"cream",l:"Cream"}]},
+  {t:"toggle",k:"padEven",label:"Pad to even page count"},
+  {t:"hint",text:"Stock changes the proof tint and the spine maths — never the printed interior."}
+ ]},
+ {g:"Margins & gutter",n:"03",items:[
+  {t:"range",k:"mIn",label:"Inside / gutter",min:.375,max:1.5,step:.0625,unit:"″"},
+  {t:"range",k:"mOut",label:"Outside",min:.25,max:1.25,step:.0625,unit:"″"},
+  {t:"range",k:"mTop",label:"Top",min:.35,max:1.5,step:.0625,unit:"″"},
+  {t:"range",k:"mBottom",label:"Bottom",min:.35,max:1.5,step:.0625,unit:"″"},
+  {t:"toggle",k:"mirror",label:"Mirrored (verso / recto)"},
+  {t:"hint",id:"gutterHint"}
+ ]},
+ {g:"Typography",n:"04",items:[
+  {t:"select",k:"face",label:"Book face",opts:Object.keys(FACES).map(k=>({v:k,l:FACES[k].label}))},
+  {t:"range",k:"size",label:"Body size",min:8,max:20,step:.25,unit:" pt"},
+  {t:"range",k:"lead",label:"Leading",min:1.05,max:2,step:.01,unit:"×"},
+  {t:"range",k:"indent",label:"Paragraph indent",min:0,max:3,step:.05,unit:" em"},
+  {t:"seg",k:"align",label:"Alignment",opts:[{v:"justify",l:"Justified"},{v:"left",l:"Ragged right"}]},
+  {t:"toggle",k:"hyphen",label:"Hyphenation (heuristic)"},
+  {t:"toggle",k:"dropCap",label:"Drop capital"},
+  {t:"stepper",k:"dropLines",label:"Drop cap lines",min:2,max:5}
+ ]},
+ {g:"Chapter openings",n:"05",items:[
+  {t:"select",k:"chapStyle",label:"Opening style",opts:[{v:"label",l:"CHAPTER ONE + title"},{v:"word",l:"ONE + title"},{v:"numeral",l:"1 + title"},{v:"title",l:"Title only"},{v:"none",l:"Blank sink only"}]},
+  {t:"seg",k:"titleFace",label:"Title face",opts:[{v:"book",l:"Book face"},{v:"disp",l:"Fraunces"}]},
+  {t:"range",k:"sink",label:"Sink from top",min:0,max:2.6,step:.05,unit:"″"},
+  {t:"toggle",k:"ruleAfterTitle",label:"Ornament under title"},
+  {t:"toggle",k:"recto",label:"Chapters open recto"},
+  {t:"toggle",k:"showPov",label:"Show POV label (galley)"},
+  {t:"toggle",k:"origNums",label:"Keep original chapter numbers"}
+ ]},
+ {g:"Scene breaks & furniture",n:"06",items:[
+  {t:"select",k:"ornament",label:"Break ornament",opts:ORNAMENTS.map(o=>({v:o.id,l:o.label}))},
+  {t:"range",k:"breakSpace",label:"Break space",min:.8,max:3.5,step:.1,unit:" lines"},
+  {t:"toggle",k:"heads",label:"Running heads"},
+  {t:"select",k:"headVerso",label:"Verso head",opts:[{v:"author",l:"Author"},{v:"title",l:"Book title"},{v:"chapter",l:"Chapter title"},{v:"none",l:"None"}]},
+  {t:"select",k:"headRecto",label:"Recto head",opts:[{v:"title",l:"Book title"},{v:"chapter",l:"Chapter title"},{v:"author",l:"Author"},{v:"none",l:"None"}]},
+  {t:"select",k:"folio",label:"Folio position",opts:[{v:"bottom-outside",l:"Bottom · outside"},{v:"bottom-center",l:"Bottom · centre"},{v:"top-outside",l:"Top · outside"},{v:"none",l:"Hidden"}]}
+ ]},
+ {g:"Front matter",n:"07",items:[
+  {t:"toggle",k:"fmHalf",label:"Half title"},{t:"toggle",k:"fmTitle",label:"Title page"},
+  {t:"toggle",k:"fmCopy",label:"Copyright page"},{t:"toggle",k:"fmDed",label:"Dedication"},
+  {t:"toggle",k:"fmEpi",label:"Epigraph"},{t:"toggle",k:"fmToc",label:"Table of contents"},
+  {t:"text",k:"imprint",label:"Imprint"},
+  {t:"area",k:"dedication",label:"Dedication text"},
+  {t:"area",k:"epigraph",label:"Epigraph text"},
+  {t:"text",k:"epiAttr",label:"Epigraph attribution"}
+ ]},
+ {g:"Back matter",n:"08",items:[
+  {t:"toggle",k:"bmAbout",label:"About the author"},{t:"toggle",k:"bmAck",label:"Acknowledgments"},
+  {t:"toggle",k:"bmColophon",label:"Colophon note"},
+  {t:"area",k:"about",label:"About the author"},{t:"area",k:"ack",label:"Acknowledgments"}
+ ]},
+ {g:"Export",n:"09",items:[
+  {t:"toggle",k:"embed",label:"Embed TrueType fonts in PDF"},
+  {t:"number",k:"price",label:"List price (USD)",min:2.99,max:99,step:.5},
+  {t:"export"},
+  {t:"hint",text:"DOCX reflows in Word. PDF is fixed to this proof, page for page. KDP ships a zip: interior PDF, DOCX, cover template, metadata and preflight."}
+ ]}
+];
+function buildControls(){
+ const root=$("controls");root.innerHTML="";
+ CONTROLS.forEach(sec=>{
+  const g=ce("div","grp");g.appendChild(ce("h3",null,`${esc(sec.g)} <em>${sec.n}</em>`));
+  const b=ce("div","body");
+  sec.items.forEach(it=>b.appendChild(buildCtl(it)));
+  g.appendChild(b);root.appendChild(g);
+ });
+ syncControls();
+}
+function buildCtl(it){
+ const wrap=ce("div","ctl");
+ if(it.t==="hint"){const h=ce("div","hint",it.text||"");if(it.id)h.id=it.id;return h;}
+ if(it.t==="presets"){
+  const r=ce("div","row");r.style.flexWrap="wrap";
+  Object.entries(PRESETS).forEach(([k,p])=>{const b=ce("button","btn sm",p.name);b.onclick=()=>{Object.assign(D,p.patch);afterDesign("Preset · "+p.name);};r.appendChild(b);});
+  const rs=ce("button","btn sm ghost","Reset");rs.onclick=()=>{D=Object.assign({},DEFAULT,{author:book.book_metadata.author||""});afterDesign("Design reset");};
+  const rn=ce("button","btn sm ghost","Shuffle");rn.onclick=()=>{
+   const pick=a=>a[Math.floor(Math.random()*a.length)];
+   Object.assign(D,{face:pick(Object.keys(FACES)),trim:pick(TRIMS.slice(0,7)).id,size:+(9.5+Math.random()*4).toFixed(2),
+    lead:+(1.25+Math.random()*.4).toFixed(2),ornament:pick(ORNAMENTS).id,chapStyle:pick(["label","word","numeral","title"]),
+    dropCap:Math.random()>.4,titleFace:Math.random()>.5?"disp":"book",paper:Math.random()>.5?"cream":"white",sink:+(Math.random()*1.8).toFixed(2)});
+   afterDesign("Shuffled a new setting");};
+  r.appendChild(rs);r.appendChild(rn);wrap.appendChild(r);
+  const ur=ce("div","row");ur.style.flexWrap="wrap";ur.id="userPresets";wrap.appendChild(ur);
+  const sv=ce("button","btn sm ghost","＋ Save current as preset");sv.onclick=savePreset;wrap.appendChild(sv);
+  return wrap;
+ }
+ if(it.t==="export"){
+  const r=ce("div","row");r.style.flexWrap="wrap";
+  [["docx","▤ DOCX"],["pdf","▣ PDF"],["kdp","◫ KDP zip"]].forEach(([f,l])=>{
+   const b=ce("button","btn sm"+(f==="kdp"?" primary":""),l);b.onclick=()=>runExport(f);r.appendChild(b);});
+  wrap.appendChild(r);return wrap;
+ }
+ const lab=ce("label");lab.innerHTML=`<span>${esc(it.label)}</span>`;
+ const val=ce("b");lab.appendChild(val);
+ if(it.t!=="toggle")wrap.appendChild(lab);
+ if(it.t==="range"){
+  const i=document.createElement("input");i.type="range";i.min=it.min;i.max=it.max;i.step=it.step;i.dataset.k=it.k;i.dataset.unit=it.unit||"";
+  i.oninput=()=>{D[it.k]=parseFloat(i.value);val.textContent=(+i.value).toFixed(it.step<.1?2:(it.step<1?3:0)).replace(/\.?0+$/,"")+(it.unit||"");
+   i.style.setProperty("--p",((i.value-it.min)/(it.max-it.min)*100)+"%");scheduleCompose();};
+  wrap.appendChild(i);wrap.dataset.ctl=it.k;
+ }else if(it.t==="select"){
+  const s=document.createElement("select");s.dataset.k=it.k;
+  it.opts.forEach(o=>{const op=document.createElement("option");op.value=o.v;op.textContent=o.l;s.appendChild(op);});
+  s.onchange=()=>{D[it.k]=s.value;sfx("tick");scheduleCompose();};wrap.appendChild(s);
+ }else if(it.t==="seg"){
+  const sg=ce("div","seg");sg.dataset.k=it.k;
+  it.opts.forEach(o=>{const b=ce("button",null,o.l);b.dataset.v=o.v;b.onclick=()=>{D[it.k]=o.v;sfx("tick");syncControls();scheduleCompose();};sg.appendChild(b);});
+  wrap.appendChild(sg);
+ }else if(it.t==="toggle"){
+  const t=ce("div","tgl");t.dataset.k=it.k;t.innerHTML=`<span>${esc(it.label)}</span><i></i>`;
+  t.onclick=()=>{D[it.k]=!D[it.k];sfx("tick");syncControls();scheduleCompose();};wrap.appendChild(t);
+ }else if(it.t==="stepper"){
+  const st=ce("div","step");st.dataset.k=it.k;
+  const m=ce("button",null,"−"),b=ce("b"),p=ce("button",null,"+");
+  m.onclick=()=>{D[it.k]=clamp(D[it.k]-1,it.min,it.max);sfx("tick");syncControls();scheduleCompose();};
+  p.onclick=()=>{D[it.k]=clamp(D[it.k]+1,it.min,it.max);sfx("tick");syncControls();scheduleCompose();};
+  st.append(m,b,p);wrap.appendChild(st);
+ }else if(it.t==="text"||it.t==="number"){
+  const i=document.createElement("input");i.type=it.t==="number"?"number":"text";i.dataset.k=it.k;
+  if(it.t==="number"){i.min=it.min;i.max=it.max;i.step=it.step;}
+  i.oninput=()=>{D[it.k]=it.t==="number"?parseFloat(i.value)||0:i.value;scheduleCompose();};wrap.appendChild(i);
+ }else if(it.t==="area"){
+  const a=document.createElement("textarea");a.dataset.k=it.k;a.rows=3;
+  a.oninput=()=>{D[it.k]=a.value;scheduleCompose();};wrap.appendChild(a);
+ }
+ return wrap;
+}
+function syncControls(){
+ document.querySelectorAll("[data-k]").forEach(el=>{
+  const k=el.dataset.k,v=D[k];
+  if(el.tagName==="INPUT"&&el.type==="range"){el.value=v;el.style.setProperty("--p",((v-el.min)/(el.max-el.min)*100)+"%");
+   const b=el.parentElement.querySelector("label b");if(b)b.textContent=(+v).toFixed(el.step<.1?2:3).replace(/\.?0+$/,"")+(el.dataset.unit||"");}
+  else if(el.tagName==="SELECT")el.value=v;
+  else if(el.tagName==="INPUT")el.value=v;
+  else if(el.tagName==="TEXTAREA")el.value=v;
+  else if(el.classList.contains("seg"))el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  else if(el.classList.contains("tgl"))el.classList.toggle("on",!!v);
+  else if(el.classList.contains("step"))el.querySelector("b").textContent=v;
+ });
+ const up=$("userPresets");
+ if(up){up.innerHTML="";Object.keys(userPresets).forEach(n=>{
+  const b=ce("button","btn sm",n);b.title="Apply preset";b.onclick=()=>{Object.assign(D,userPresets[n]);afterDesign("Preset · "+n);};
+  b.oncontextmenu=e=>{e.preventDefault();delete userPresets[n];syncControls();persist();toast("Preset removed");};
+  up.appendChild(b);});}
+ const gh=$("gutterHint");
+ if(gh&&DOC.stats.pages)gh.innerHTML=`KDP requires <b style="color:var(--amber)">≥ ${gutterMin(DOC.stats.pages)}″</b> inside at ${DOC.stats.pages} pages. Spine ${DOC.stats.spine.toFixed(3)}″ on ${PAPER[D.paper].label.toLowerCase()}.`;
+}
+function savePreset(){
+ modal("Save preset",`<div class="ctl"><label>Preset name</label><input type="text" id="pname" value="My setting ${Object.keys(userPresets).length+1}"></div>
+ <div class="hint">Saved in this browser. Right-click a preset chip to delete it.</div>`,
+ [{l:"Cancel",cls:"ghost"},{l:"Save preset",cls:"primary",fn:()=>{const n=$("pname").value.trim()||"Untitled";userPresets[n]=JSON.parse(JSON.stringify(D));syncControls();persist();toast("Preset saved: "+n,"ok");closeModal();}}]);
+}
+function afterDesign(msg){syncControls();scheduleCompose();toast(msg,"ok");sfx("tick");}
+function scheduleCompose(){clearTimeout(composeTimer);composeTimer=setTimeout(()=>{recompose();persist();},70);}
+
+/* ── 9. LEFT RAIL ───────────────────────────────────────────────────────── */
+function renderLeft(){
+ const md=book.book_metadata;
+ $("srcName").textContent=(book._filename||"the-drowned-orchard.json");
+ $("srcKind").textContent=book._sample?(book._excerpt||"sample"):"imported";
+ $("mTitle").value=md.title||"";$("mSub").value=md.subtitle||"";$("mAuthor").value=D.author||md.author||"";$("mSetting").value=md.setting||"";
+ const tr=$("mTropes");tr.innerHTML="";(md.tropes||[]).forEach(t=>tr.appendChild(ce("span","chip",esc(t))));
+ const words=book.chapters.reduce((a,c)=>a+wordCount(c.content),0);
+ $("bookStats").innerHTML=[["Chapters",book.chapters.length],["Words",nf(words)],["Characters",(book.characters||[]).length],["Read time",Math.round(words/230)+"m"]]
+  .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+ const errs=validate(book);
+ $("valid").innerHTML=errs.length?errs.map(e=>`<div class="chk ${e.st}"><i>${e.st==="fail"?"✕":"!"}</i><div><b>${esc(e.label)}</b><span>${esc(e.detail)}</span></div></div>`).join("")
+  :`<div class="chk pass"><i>✓</i><div><b>Schema valid</b><span>book_metadata · ${book.chapters.length} chapters · ${nf(words)} words ready to typeset.</span></div></div>`;
+ const cast=$("castList");cast.innerHTML="";
+ (book.characters||[]).slice(0,10).forEach(c=>{
+  cast.appendChild(ce("div","chk info",`<i>◈</i><div><b>${esc(c.name)} <span style="color:var(--dim);font-weight:400">· ${esc(c.role||"")}</span></b><span>${esc((c.core_wound_or_flaw||"").slice(0,110))}${(c.core_wound_or_flaw||"").length>110?"…":""}</span></div>`));
+ });
+ if(!(book.characters||[]).length)cast.innerHTML=`<div class="hint">No cast records in this file.</div>`;
+ renderChapters();
+}
+function validate(b){
+ const e=[];
+ if(!b||typeof b!=="object")return[{st:"fail",label:"Not an object",detail:"Root must be a JSON object."}];
+ if(!b.book_metadata)e.push({st:"fail",label:"Missing book_metadata",detail:"Title/subtitle/blurb live here."});
+ else if(!b.book_metadata.title)e.push({st:"fail",label:"Missing title",detail:"book_metadata.title is required."});
+ if(!Array.isArray(b.chapters)||!b.chapters.length)e.push({st:"fail",label:"Missing chapters[]",detail:"Need at least one chapter object."});
+ else b.chapters.forEach((c,i)=>{
+  if(!c.content||!String(c.content).trim())e.push({st:"warn",label:`Chapter ${i+1} has no content`,detail:c.chapter_title||"(untitled)"});
+  if(!c.chapter_title)e.push({st:"warn",label:`Chapter ${i+1} untitled`,detail:"A title is used for the opening and contents."});
+ });
+ if(!Array.isArray(b.characters))e.push({st:"warn",label:"No characters[]",detail:"Optional — used for the cast reference panel."});
+ return e.slice(0,8);
+}
+function renderChapters(){
+ const list=$("chList");list.innerHTML="";
+ let items=book.chapters.map((c,i)=>({c,i}));
+ const q=UI.search.toLowerCase();
+ if(q)items=items.filter(o=>(o.c.chapter_title||"").toLowerCase().includes(q)||(o.c.pov_character||"").toLowerCase().includes(q)||(o.c.content||"").toLowerCase().includes(q));
+ if(UI.sort==="title")items.sort((a,b)=>(a.c.chapter_title||"").localeCompare(b.c.chapter_title||""));
+ if(UI.sort==="words")items.sort((a,b)=>wordCount(b.c.content)-wordCount(a.c.content));
+ $("chCount").textContent=`${activeChapters().length}/${book.chapters.length} set`;
+ items.forEach(o=>{
+  const el=ce("div","ch"+(excluded.has(o.i)?" off":""));el.draggable=true;el.dataset.i=o.i;
+  const cur=DOC.chapterPages.find(c=>c.idx===o.i);
+  if(cur&&Math.abs(UI.page-cur.page)<1)el.classList.add("on");
+  el.innerHTML=`<span class="grip">⠿</span><span class="check${excluded.has(o.i)?"":" on"}"></span>
+   <span class="n">${o.c.chapter_number||o.i+1}</span>
+   <span class="t"><b>${esc(o.c.chapter_title||"Untitled")}</b><span>${nf(wordCount(o.c.content))} words · ${esc(o.c.pov_character||"—")}${cur?" · p."+((DOC.pages[cur.page].num||{}).label||""):""}</span></span>
+   <span class="acts"><button title="Edit" data-a="edit">✎</button><button title="Delete" data-a="del">✕</button></span>`;
+  el.querySelector(".check").onclick=e=>{e.stopPropagation();excluded.has(o.i)?excluded.delete(o.i):excluded.add(o.i);sfx("tick");renderChapters();scheduleCompose();};
+  el.querySelector('[data-a="edit"]').onclick=e=>{e.stopPropagation();editChapter(o.i);};
+  el.querySelector('[data-a="del"]').onclick=e=>{e.stopPropagation();deleteChapter(o.i);};
+  el.onclick=()=>{const cp=DOC.chapterPages.find(c=>c.idx===o.i);if(cp){goPage(cp.page);sfx("page");}};
+  el.ondragstart=e=>{e.dataTransfer.setData("text/plain",String(o.i));e.dataTransfer.effectAllowed="move";};
+  el.ondragover=e=>{e.preventDefault();el.classList.add("dragover");};
+  el.ondragleave=()=>el.classList.remove("dragover");
+  el.ondrop=e=>{e.preventDefault();el.classList.remove("dragover");
+   const from=parseInt(e.dataTransfer.getData("text/plain"),10),to=o.i;
+   if(isNaN(from)||from===to)return;
+   const moved=book.chapters.splice(from,1)[0];book.chapters.splice(to,0,moved);
+   excluded=new Set();toast("Chapter order updated","ok");renderLeft();scheduleCompose();};
+  list.appendChild(el);
+ });
+ if(!items.length)list.innerHTML=`<div class="hint">No chapters match “${esc(UI.search)}”.</div>`;
+ const j=$("jumpCh");j.innerHTML=`<option value="">Jump to chapter…</option>`;
+ DOC.chapterPages.forEach(c=>{const o=document.createElement("option");o.value=c.page;o.textContent=`${c.num}. ${c.title}`;j.appendChild(o);});
+}
+function deleteChapter(i){
+ const removed=book.chapters[i],title=removed.chapter_title;
+ book.chapters.splice(i,1);excluded=new Set();renderLeft();scheduleCompose();
+ toast(`Deleted “${title}”`,"bad",{label:"Undo",fn:()=>{book.chapters.splice(i,0,removed);renderLeft();scheduleCompose();toast("Chapter restored","ok");}});
+}
+function editChapter(i){
+ const isNew=i<0;
+ const c=isNew?{chapter_number:book.chapters.length+1,chapter_title:"",pov_character:"",content:""}:book.chapters[i];
+ const d=ce("div","drawer");
+ d.innerHTML=`<header><h2>${isNew?"New chapter":"Edit chapter"}</h2><button class="btn icon sm" id="dClose">✕</button></header>
+ <div class="dbody">
+  <div class="ctl"><label>Chapter number</label><input type="number" id="dNum" value="${c.chapter_number||1}"></div>
+  <div class="ctl"><label>Title</label><input type="text" id="dTitle" value="${esc(c.chapter_title||"")}"></div>
+  <div class="ctl"><label>POV character</label><input type="text" id="dPov" value="${esc(c.pov_character||"")}"></div>
+  <div class="ctl"><label>Content <b id="dWc">${nf(wordCount(c.content))} words</b></label>
+   <textarea id="dBody" rows="18" style="min-height:320px;font-family:${FACES[D.face].css},Georgia,serif;font-size:14px;line-height:1.6">${esc(c.content||"")}</textarea></div>
+  <div class="hint">Separate paragraphs with a blank line. A line containing only <code>* * *</code> becomes a scene break.</div>
+ </div>
+ <footer><button class="btn ghost" id="dCancel">Cancel</button><button class="btn primary" id="dSave">${isNew?"Add chapter":"Save changes"}</button></footer>`;
+ document.body.appendChild(d);
+ const close=()=>d.remove();
+ d.querySelector("#dClose").onclick=close;d.querySelector("#dCancel").onclick=close;
+ d.querySelector("#dBody").oninput=e=>{d.querySelector("#dWc").textContent=nf(wordCount(e.target.value))+" words";};
+ d.querySelector("#dSave").onclick=()=>{
+  const upd={chapter_number:parseInt(d.querySelector("#dNum").value,10)||1,chapter_title:d.querySelector("#dTitle").value.trim()||"Untitled",
+   pov_character:d.querySelector("#dPov").value.trim(),content:d.querySelector("#dBody").value};
+  if(isNew)book.chapters.push(upd);else book.chapters[i]=upd;
+  close();renderLeft();scheduleCompose();toast(isNew?"Chapter added":"Chapter saved","ok");sfx("press");
+ };
+ setTimeout(()=>d.querySelector("#dTitle").focus(),60);
+}
+
+/* ── 10. STAGE ──────────────────────────────────────────────────────────── */
+function recompose(){
+ compose();
+ UI.page=clamp(UI.page,0,Math.max(0,DOC.pages.length-1));
+ renderStage();renderFoot();renderChapters();syncControls();renderPreflight();
+ if(UI.view==="sheet")drawSheet();
+ if(UI.view==="cover")renderCover();
+}
+function renderStage(){
+ $("pageTot").textContent="/ "+DOC.pages.length;
+ $("pageIn").value=UI.page+1;
+ $("zVal").textContent=Math.round(UI.zoom*100)+"%";
+ $("spreadBtn").textContent=UI.spread?"Spread":"Single";
+ $("guidesBtn").classList.toggle("primary",UI.guides);
+ if(UI.view!=="pages")return;
+ const host=$("spread");host.innerHTML="";
+ const availW=$("stageBody").clientWidth-52, availH=$("stageBody").clientHeight-56;
+ const s=DOC.stats;
+ const want=UI.spread&&window.innerWidth>760?2:1;
+ const fit=Math.min(availW/(s.W*want+(want===2?26:0)),availH/s.H);
+ const scale=clamp(UI.zoom*fit,.08,3);
+ const start=UI.spread&&want===2?(UI.page%2===0?UI.page:Math.max(0,UI.page-1)):UI.page;
+ for(let n=0;n<want;n++){
+  const idx=start+n;if(idx>=DOC.pages.length)break;
+  const p=DOC.pages[idx];
+  if(n===1)host.appendChild(ce("div","gutter"));
+  const box=ce("div","pg "+(p.recto?"recto":"verso"));
+  const cv=document.createElement("canvas");box.appendChild(cv);
+  box.appendChild(ce("div","pgnum",`${p.recto?"recto":"verso"} · physical ${idx+1}${p.num?" · "+p.num.label:""}`));
+  host.appendChild(box);renderPage(cv,p,scale,{});
+ }
+}
+function goPage(i,quiet){
+ const old=UI.page;UI.page=clamp(i,0,DOC.pages.length-1);
+ if(UI.spread&&UI.page%2===1)UI.page--;
+ if(!quiet&&old!==UI.page){
+  const sp=$("spread");sp.style.setProperty("--dir",(UI.page>old?18:-18)+"px");sp.classList.add("turn");
+  setTimeout(()=>{renderStage();sp.classList.remove("turn");},130);
+ }else renderStage();
+ renderFoot();renderChapters();
+ if(UI.view==="sheet")drawSheet();
+ persist();
+}
+function renderFoot(){
+ const s=DOC.stats;
+ $("footStats").innerHTML=`<b>${nf(s.words)}</b> words · <b>${s.pages}</b> pp · <b>${s.chapters}</b> ch · spine <b>${s.spine.toFixed(3)}″</b> · ${s.trim.w}×${s.trim.h} · set in <b>${s.composeMs}ms</b>`;
+ const m=$("map");m.querySelectorAll(".seg2,.tick,.cur").forEach(e=>e.remove());
+ const bodyStart=DOC.pages.findIndex(p=>p.kind==="body");
+ if(bodyStart>=0){const sg=ce("div","seg2");sg.style.left=(bodyStart/s.pages*100)+"%";sg.style.right="0";m.appendChild(sg);}
+ DOC.chapterPages.forEach(c=>{const t=ce("div","tick");t.style.left=(c.page/s.pages*100)+"%";t.title=c.title;m.appendChild(t);});
+ const cur=ce("div","cur");cur.style.left=(UI.page/Math.max(1,s.pages-1)*100)+"%";m.appendChild(cur);
+}
+function drawSheet(){
+ const cv=$("sheet"),s=DOC.stats,n=DOC.pages.length;
+ const wrapW=$("sheetWrap").clientWidth-36;
+ const tw=clamp(Math.floor((wrapW-16)/Math.max(1,Math.floor(wrapW/118)))-12,64,150);
+ const cols=Math.max(1,Math.floor((wrapW+12)/(tw+12)));
+ const th=tw*s.H/s.W, rows=Math.ceil(n/cols), dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=(cols*(tw+12)-12)*dpr;cv.height=(rows*(th+22)-12)*dpr;
+ cv.style.width=(cols*(tw+12)-12)+"px";cv.style.height=(rows*(th+22)-12)+"px";
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ cv._geo={tw,th,cols};
+ DOC.pages.forEach((p,i)=>{
+  const x=(i%cols)*(tw+12),y=Math.floor(i/cols)*(th+22);
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(2,3,tw,th);
+  ctx.fillStyle=PAPER[D.paper].tint;ctx.fillRect(0,0,tw,th);
+  ctx.save();ctx.scale(tw/s.W,tw/s.W);
+  const tmp={items:p.items};
+  ctx.fillStyle="rgba(30,25,18,.6)";
+  p.items.forEach(it=>{
+   if(it.k==="w")it.words.forEach(w=>ctx.fillRect(w.x,it.y-it.size*.68,Math.max(.5,w.w),Math.max(.6,it.size*.6)));
+   else if(it.k==="rule")ctx.fillRect(it.x,it.y,it.w,Math.max(.6,it.h));
+   else if(it.k==="orn")ctx.fillRect(it.cx-it.s*1.6,it.y-it.s*.3,it.s*3.2,it.s*.6);
+  });
+  ctx.restore();
+  const isOpen=p.open&&p.kind==="body";
+  if(isOpen){ctx.fillStyle="#E8A72C";ctx.fillRect(0,0,tw,2.5);}
+  const sel=i===UI.page||(UI.spread&&i===UI.page+1);
+  if(sel){ctx.strokeStyle="#F26A31";ctx.lineWidth=2;ctx.strokeRect(-1,-1,tw+2,th+2);}
+  ctx.fillStyle=sel?"#F26A31":"#7C7266";ctx.font="500 9px 'JetBrains Mono',monospace";
+  ctx.fillText((p.num?p.num.label:"—")+"  ·  "+(i+1),1,th+12);
+  ctx.restore();
+ });
+}
+function renderCover(){
+ const s=DOC.stats,sp=s.spine,bleed=.125,trimW=s.trim.w,trimH=s.trim.h;
+ const fullW=(trimW*2+sp+bleed*2),fullH=trimH+bleed*2;
+ const cost=printCost(s.pages),royalty=Math.max(0,D.price*.6-cost);
+ const sc=52; // px per inch for svg user units
+ const u=v=>+(v*sc).toFixed(2);
+ const spineOK=s.pages>=79;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${u(fullW)} ${u(fullH)}" font-family="Inter,sans-serif">
+ <rect width="${u(fullW)}" height="${u(fullH)}" fill="#0A0908"/>
+ <rect x="0" y="0" width="${u(fullW)}" height="${u(fullH)}" fill="#12312E"/>
+ <rect x="${u(bleed)}" y="${u(bleed)}" width="${u(trimW)}" height="${u(trimH)}" fill="#173C38"/>
+ <rect x="${u(bleed+trimW+sp)}" y="${u(bleed)}" width="${u(trimW)}" height="${u(trimH)}" fill="#1B4741"/>
+ <rect x="${u(bleed+trimW)}" y="${u(bleed)}" width="${u(sp)}" height="${u(trimH)}" fill="#D2542A" opacity=".85"/>
+ <g stroke="#E8A72C" stroke-width="1" stroke-dasharray="5 4" fill="none">
+  <rect x="${u(bleed)}" y="${u(bleed)}" width="${u(trimW*2+sp)}" height="${u(trimH)}"/>
+  <rect x="${u(bleed+.25)}" y="${u(bleed+.25)}" width="${u(trimW-.5)}" height="${u(trimH-.5)}"/>
+  <rect x="${u(bleed+trimW+sp+.25)}" y="${u(bleed+.25)}" width="${u(trimW-.5)}" height="${u(trimH-.5)}"/>
+ </g>
+ <g fill="#F7F0E3" font-size="11">
+  <text x="${u(bleed+trimW/2)}" y="${u(bleed+.55)}" text-anchor="middle" opacity=".7" letter-spacing="2">BACK COVER</text>
+  <text x="${u(bleed+trimW+sp+trimW/2)}" y="${u(bleed+.55)}" text-anchor="middle" opacity=".7" letter-spacing="2">FRONT COVER</text>
+ </g>
+ <text x="${u(bleed+trimW+sp+trimW/2)}" y="${u(bleed+trimH*.34)}" text-anchor="middle" fill="#F7F0E3" font-family="Fraunces,Georgia,serif" font-size="${Math.min(26,trimW*3.4)}">${esc((book.book_metadata.title||"Title").slice(0,26))}</text>
+ <text x="${u(bleed+trimW+sp+trimW/2)}" y="${u(bleed+trimH*.34+26)}" text-anchor="middle" fill="#E8A72C" font-size="12" letter-spacing="3">${esc((D.author||book.book_metadata.author||"AUTHOR").toUpperCase().slice(0,28))}</text>
+ <rect x="${u(bleed+trimW-2.25)}" y="${u(bleed+trimH-1.45)}" width="${u(2)}" height="${u(1.2)}" fill="#F7F0E3"/>
+ <text x="${u(bleed+trimW-1.25)}" y="${u(bleed+trimH-.78)}" text-anchor="middle" fill="#1A1712" font-size="10">ISBN BARCODE · 2 × 1.2 in</text>
+ ${spineOK?`<text transform="translate(${u(bleed+trimW+sp/2)},${u(bleed+trimH/2)}) rotate(90)" text-anchor="middle" fill="#1A1712" font-size="${Math.min(13,sp*sc*.55)}" font-family="Fraunces,Georgia,serif">${esc((book.book_metadata.title||"").slice(0,34))}</text>`
+ :`<text transform="translate(${u(bleed+trimW+sp/2)},${u(bleed+trimH/2)}) rotate(90)" text-anchor="middle" fill="#1A1712" font-size="9">79+ pages needed for spine text</text>`}
+ <g fill="#7FA8B8" font-size="10">
+  <text x="${u(fullW/2)}" y="${u(fullH)-4}" text-anchor="middle">FULL WRAP ${fullW.toFixed(3)} × ${fullH.toFixed(3)} in · SPINE ${sp.toFixed(3)} in · BLEED 0.125 in</text>
+ </g></svg>`;
+ const v=$("coverView");
+ v.innerHTML=`<div class="covergrid">
+  <div class="ccard"><h4>Press &amp; spine · live from the proof</h4>
+   <div class="dimgrid">
+    <div class="dim"><b>${s.pages}</b><span>Pages</span></div>
+    <div class="dim"><b>${sp.toFixed(3)}″</b><span>Spine (${PAPER[D.paper].label})</span></div>
+    <div class="dim"><b>${fullW.toFixed(3)}″</b><span>Wrap width</span></div>
+    <div class="dim"><b>${fullH.toFixed(3)}″</b><span>Wrap height</span></div>
+    <div class="dim"><b>${s.trim.w}×${s.trim.h}</b><span>Trim (in)</span></div>
+    <div class="dim"><b>${spineOK?"Allowed":"Too thin"}</b><span>Spine text</span></div>
+   </div>
+   <div class="hint" style="margin-top:9px">Spine = pages × ${PAPER[D.paper].thick}″ (${PAPER[D.paper].label.toLowerCase()} stock). Wrap = 2 × trim + spine + 2 × 0.125″ bleed. Keep live text 0.25″ inside the trim.</div>
+  </div>
+  <div class="ccard"><h4>Full-wrap template · to scale</h4>
+   <div class="svgbox">${svg}</div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap">
+    <button class="btn sm" id="dlCover">Download template (SVG)</button>
+    <button class="btn sm ghost" id="cpDims">Copy dimensions</button>
+    <span class="hint">Layout sketch — not print artwork.</span>
+   </div>
+  </div>
+  <div class="ccard"><h4>Unit economics · estimate</h4>
+   <div class="dimgrid">
+    <div class="dim"><b>$${cost.toFixed(2)}</b><span>Print cost / copy</span></div>
+    <div class="dim"><b>$${D.price.toFixed(2)}</b><span>List price</span></div>
+    <div class="dim"><b style="color:${royalty>0?"var(--moss)":"var(--bad)"}">$${royalty.toFixed(2)}</b><span>Royalty @ 60%</span></div>
+    <div class="dim"><b>${Math.ceil(s.pages/16)}</b><span>16pp signatures</span></div>
+   </div>
+   <div class="hint" style="margin-top:9px">Estimate: US paperback, black ink. Under 110 pp a flat $2.30; 110+ pp $1.00 + $0.012/page. Adjust list price in the Export panel.</div>
+  </div>
+  <div class="ccard"><h4>Preflight</h4><div class="checks" id="coverChecks"></div></div>
+ </div>`;
+ const cc=$("coverChecks");DOC.checks.forEach(c=>cc.appendChild(ce("div","chk "+(c.st==="pass"?"pass":c.st==="fail"?"fail":c.st==="warn"?"warn":"info"),
+  `<i>${c.st==="pass"?"✓":c.st==="fail"?"✕":c.st==="warn"?"!":"i"}</i><div><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></div>`)));
+ $("dlCover").onclick=()=>{dl(new Blob([svg],{type:"image/svg+xml"}),slug()+"-cover-template.svg");toast("Cover template downloaded","ok");sfx("press");};
+ $("cpDims").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`Trim ${s.trim.w}x${s.trim.h}in · ${s.pages}pp · spine ${sp.toFixed(3)}in · wrap ${fullW.toFixed(3)}x${fullH.toFixed(3)}in`);toast("Dimensions copied","ok");};
+}
+function renderPreflight(){
+ const f=DOC.checks.filter(c=>c.st==="fail").length,w=DOC.checks.filter(c=>c.st==="warn").length;
+ $("pfDot").className="dot"+(f?" bad":w?" warn":"");
+ $("pfText").innerHTML=f?`<b>${f}</b> blocking`:w?`<b>${w}</b> warning${w>1?"s":""}`:`All clear`;
+}
+
+/* ── 11. FONT PIPELINE: WOFF → TTF → PDF ────────────────────────────────── */
+const fontCache=new Map();
+function u8(str){const a=new Uint8Array(str.length);for(let i=0;i<str.length;i++)a[i]=str.charCodeAt(i)&255;return a;}
+function woffToTtf(buf){
+ const dv=new DataView(buf),b=new Uint8Array(buf);
+ if(dv.getUint32(0)!==0x774F4646)throw new Error("not WOFF");
+ const flavor=dv.getUint32(4),n=dv.getUint16(12);
+ const ents=[];let off=44;
+ for(let i=0;i<n;i++){
+  const tag=String.fromCharCode(b[off],b[off+1],b[off+2],b[off+3]);
+  const o=dv.getUint32(off+4),comp=dv.getUint32(off+8),orig=dv.getUint32(off+12),chk=dv.getUint32(off+16);
+  let data=b.subarray(o,o+comp);
+  if(comp!==orig)data=pako.inflate(data);
+  ents.push({tag,chk,data});off+=20;
+ }
+ ents.sort((a,c)=>a.tag<c.tag?-1:1);
+ const sr=16*Math.pow(2,Math.floor(Math.log2(n))),es=Math.floor(Math.log2(n)),rs=n*16-sr;
+ const head=new Uint8Array(12+16*n);const hv=new DataView(head.buffer);
+ hv.setUint32(0,flavor);hv.setUint16(4,n);hv.setUint16(6,sr);hv.setUint16(8,es);hv.setUint16(10,rs);
+ let pos=12+16*n;const recs=[];
+ ents.forEach((e,i)=>{const o=12+i*16;
+  for(let k=0;k<4;k++)head[o+k]=e.tag.charCodeAt(k);
+  hv.setUint32(o+4,e.chk);hv.setUint32(o+8,pos);hv.setUint32(o+12,e.data.length);
+  const pad=(4-(e.data.length%4))%4;recs.push(e.data,new Uint8Array(pad));pos+=e.data.length+pad;});
+ const out=new Uint8Array(pos);out.set(head,0);let p=head.length;
+ recs.forEach(r=>{out.set(r,p);p+=r.length;});
+ return out;
+}
+function parseTtf(t){
+ const dv=new DataView(t.buffer,t.byteOffset,t.byteLength),n=dv.getUint16(4),T={};
+ for(let i=0;i<n;i++){const o=12+i*16;const tag=String.fromCharCode(t[o],t[o+1],t[o+2],t[o+3]);T[tag]={off:dv.getUint32(o+8),len:dv.getUint32(o+12)};}
+ const head=T.head.off,upem=dv.getUint16(head+18);
+ const bbox=[dv.getInt16(head+36),dv.getInt16(head+38),dv.getInt16(head+40),dv.getInt16(head+42)].map(v=>Math.round(v*1000/upem));
+ const hhea=T.hhea.off,asc=dv.getInt16(hhea+4),desc=dv.getInt16(hhea+6),nhm=dv.getUint16(hhea+34);
+ const numGlyphs=dv.getUint16(T.maxp.off+4);
+ const hmtx=T.hmtx.off,adv=[];let last=0;
+ for(let i=0;i<nhm;i++){last=dv.getUint16(hmtx+i*4);adv.push(last);}
+ for(let i=nhm;i<numGlyphs;i++)adv.push(last);
+ let italic=0;if(T.post)italic=dv.getInt32(T.post.off+4)/65536;
+ let cap=Math.round(asc*.7);if(T["OS/2"]){const v=dv.getUint16(T["OS/2"].off);if(v>=2&&T["OS/2"].len>=90)cap=dv.getInt16(T["OS/2"].off+88)||cap;}
+ // cmap
+ const cm=T.cmap.off,nt=dv.getUint16(cm+2);let sub=-1,best=-1;
+ for(let i=0;i<nt;i++){const o=cm+4+i*8,pid=dv.getUint16(o),eid=dv.getUint16(o+2),so=dv.getUint32(o+4);
+  const score=(pid===3&&eid===1)?5:(pid===0)?4:(pid===3&&eid===10)?3:1;
+  if(score>best){best=score;sub=cm+so;}}
+ const fmt=dv.getUint16(sub);const map=new Map();
+ if(fmt===4){
+  const segX2=dv.getUint16(sub+6),seg=segX2/2;
+  const endO=sub+14,startO=endO+segX2+2,deltaO=startO+segX2,rangeO=deltaO+segX2;
+  for(let s=0;s<seg;s++){
+   const end=dv.getUint16(endO+s*2),start=dv.getUint16(startO+s*2),delta=dv.getInt16(deltaO+s*2),ro=dv.getUint16(rangeO+s*2);
+   if(start===0xFFFF)continue;
+   for(let c=start;c<=end&&c<0x10000;c++){
+    let g;
+    if(ro===0)g=(c+delta)&0xFFFF;
+    else{const gi=rangeO+s*2+ro+(c-start)*2;if(gi+1>=t.length)continue;g=dv.getUint16(gi);if(g)g=(g+delta)&0xFFFF;}
+    if(g)map.set(c,g);
+   }
+  }
+ }else if(fmt===12){
+  const ng=dv.getUint32(sub+12);
+  for(let i=0;i<ng;i++){const o=sub+16+i*12,s=dv.getUint32(o),e=dv.getUint32(o+4),gs=dv.getUint32(o+8);
+   for(let c=s;c<=e&&c-s<65536;c++)map.set(c,gs+(c-s));}
+ }
+ const widths=[];
+ for(let code=32;code<=255;code++){
+  const uni=WINANSI[code]||code,g=map.get(uni);
+  widths.push(g!==undefined&&adv[g]!==undefined?Math.round(adv[g]*1000/upem):Math.round(upem*.5*1000/upem));
+ }
+ return {bytes:t,upem,widths,bbox,ascent:Math.round(asc*1000/upem),descent:Math.round(desc*1000/upem),cap:Math.round(cap*1000/upem),italic:italic!==0};
+}
+const WINANSI={0x80:0x20AC,0x82:0x201A,0x83:0x0192,0x84:0x201E,0x85:0x2026,0x86:0x2020,0x87:0x2021,0x88:0x02C6,0x89:0x2030,0x8A:0x0160,0x8B:0x2039,0x8C:0x0152,0x8E:0x017D,0x91:0x2018,0x92:0x2019,0x93:0x201C,0x94:0x201D,0x95:0x2022,0x96:0x2013,0x97:0x2014,0x98:0x02DC,0x99:0x2122,0x9A:0x0161,0x9B:0x203A,0x9C:0x0153,0x9E:0x017E,0x9F:0x0178};
+const UNI2WIN=(()=>{const m=new Map();for(let c=32;c<=126;c++)m.set(c,c);for(let c=160;c<=255;c++)m.set(c,c);
+ Object.entries(WINANSI).forEach(([b,u])=>m.set(u,+b));m.set(0xA0,32);m.set(0x2010,45);m.set(0x2011,45);m.set(0x2212,45);m.set(0x202F,32);m.set(0x2009,32);m.set(0x200B,32);return m;})();
+const FALLBACK={0x0160:"S",0x0161:"s",0x017D:"Z",0x017E:"z",0x0192:"f",0x0152:"OE",0x0153:"oe"};
+function pdfBytes(str){
+ let out="";
+ for(const ch of str){
+  const cp=ch.codePointAt(0);
+  if(UNI2WIN.has(cp)){out+=String.fromCharCode(UNI2WIN.get(cp));continue;}
+  const fb=FALLBACK[cp];
+  if(fb){for(const c2 of fb)out+=String.fromCharCode(UNI2WIN.get(c2.codePointAt(0))||63);continue;}
+  const d=ch.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  let ok=false;let tmp="";
+  for(const c2 of d){if(UNI2WIN.has(c2.codePointAt(0))){tmp+=String.fromCharCode(UNI2WIN.get(c2.codePointAt(0)));ok=true;}else tmp+="?";}
+  out+=ok?tmp:"?";
+ }
+ return out.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+}
+async function loadPdfFace(kind){
+ const f=faceOf(kind);
+ const style=kind==="it"?"italic":"normal";
+ const weight=kind==="bold"||kind==="disp"?f.w.bold:f.w.reg;
+ const key=f.slug+"-"+weight+"-"+style;
+ if(fontCache.has(key))return fontCache.get(key);
+ const url=`https://cdn.jsdelivr.net/npm/${f.pkg}/files/${f.slug}-latin-${weight}-${style}.woff`;
+ const r=await fetch(url);if(!r.ok)throw new Error("font fetch "+r.status);
+ const buf=await r.arrayBuffer();
+ const ttf=woffToTtf(buf);const info=parseTtf(ttf);
+ info.name=f.pdf+"-"+(kind==="it"?"Italic":kind==="bold"||kind==="disp"?"Bold":"Regular");
+ fontCache.set(key,info);return info;
+}
+
+/* ── 12. PDF WRITER ─────────────────────────────────────────────────────── */
+async function buildPDF(onStep){
+ const s=DOC.stats,pages=DOC.pages;
+ const kinds=["reg","it","bold"];if(D.titleFace==="disp")kinds.push("disp");
+ const fonts={};let embedded=D.embed;
+ if(D.embed){
+  for(const k of kinds){
+   onStep&&onStep("Embedding "+faceOf(k).label+" "+k);
+   try{fonts[k]=await loadPdfFace(k);}catch(e){embedded=false;}
+  }
+ }
+ if(!embedded){["reg","it","bold","disp"].forEach(k=>fonts[k]=null);}
+ const core={reg:"Times-Roman",it:"Times-Italic",bold:"Times-Bold",disp:"Times-Bold"};
+ const coreW=(()=>{ // approximate widths for fallback (Helvetica/Times averages)
+  const a=[];for(let i=32;i<=255;i++)a.push(i===32?278:500);return a;})();
+ let n=0;const alloc=()=>++n;const body={};
+ const O={cat:alloc(),pages:alloc(),out:alloc(),info:alloc()};
+ const fRef={};
+ kinds.concat(kinds.includes("disp")?[]:["disp"]).forEach(k=>{
+  const f=fonts[k];
+  const fo=alloc();fRef[k]=fo;
+  if(f){const dsc=alloc(),ff=alloc();
+   body[fo]=`<< /Type /Font /Subtype /TrueType /BaseFont /${f.name} /FirstChar 32 /LastChar 255 /Widths [${f.widths.join(" ")}] /FontDescriptor ${dsc} 0 R /Encoding /WinAnsiEncoding >>`;
+   body[dsc]=`<< /Type /FontDescriptor /FontName /${f.name} /Flags ${f.italic?96:32} /FontBBox [${f.bbox.join(" ")}] /ItalicAngle ${f.italic?-12:0} /Ascent ${f.ascent} /Descent ${f.descent} /CapHeight ${f.cap} /StemV 80 /FontFile2 ${ff} 0 R >>`;
+   const z=pako.deflate(f.bytes);
+   body[ff]={dict:`<< /Length ${z.length} /Length1 ${f.bytes.length} /Filter /FlateDecode >>`,data:z};
+  }else{
+   body[fo]=`<< /Type /Font /Subtype /Type1 /BaseFont /${core[k]} /Encoding /WinAnsiEncoding >>`;
+  }
+ });
+ const pageRefs=[];
+ pages.forEach((p,idx)=>{
+  const po=alloc(),co=alloc();pageRefs.push(po);
+  let c="%!colophon\n";
+  const F=k=>`/F${kinds.indexOf(k)>=0?kinds.indexOf(k):0}`;
+  p.items.forEach(it=>{
+   if(it.k==="w"){
+    c+=`BT ${F(it.face)} ${it.size.toFixed(2)} Tf 0 Tc\n`;
+    let prev=null;
+    it.words.forEach(w=>{
+     const x=w.x,y=s.H-it.y;
+     if(prev===null)c+=`${x.toFixed(2)} ${y.toFixed(2)} Td `;
+     else c+=`${(x-prev).toFixed(2)} 0 Td `;
+     c+=`(${pdfBytes(w.s)}) Tj\n`;prev=x;
+    });
+    c+="ET\n";
+   }else if(it.k==="rule"){
+    c+=`q 0.10 0.09 0.07 rg ${it.x.toFixed(2)} ${(s.H-it.y-it.h).toFixed(2)} ${it.w.toFixed(2)} ${Math.max(.4,it.h).toFixed(2)} re f Q\n`;
+   }else if(it.k==="orn"){
+    const cx=it.cx,y=s.H-it.y,z=it.s;
+    c+="q 0.10 0.09 0.07 rg ";
+    if(it.type==="dots"){for(let i=-1;i<=1;i++)c+=`${(cx+i*z*1.1-z*.16).toFixed(2)} ${(y-z*.16).toFixed(2)} ${(z*.32).toFixed(2)} ${(z*.32).toFixed(2)} re f `;}
+    else if(it.type==="leaf"){
+     const w=z*1.15,h=z*.52;
+     c+=`${(cx-w).toFixed(2)} ${y.toFixed(2)} m ${(cx-w*.35).toFixed(2)} ${(y+h).toFixed(2)} ${(cx+w*.35).toFixed(2)} ${(y+h).toFixed(2)} ${(cx+w).toFixed(2)} ${y.toFixed(2)} c `;
+     c+=`${(cx+w*.35).toFixed(2)} ${(y-h).toFixed(2)} ${(cx-w*.35).toFixed(2)} ${(y-h).toFixed(2)} ${(cx-w).toFixed(2)} ${y.toFixed(2)} c f `;
+     c+=`0.55 G ${Math.max(.4,z*.07).toFixed(2)} w ${(cx-w*1.9).toFixed(2)} ${y.toFixed(2)} m ${(cx-w*1.25).toFixed(2)} ${y.toFixed(2)} l S ${(cx+w*1.25).toFixed(2)} ${y.toFixed(2)} m ${(cx+w*1.9).toFixed(2)} ${y.toFixed(2)} l S `;
+    }else if(it.type==="diamond"){
+     c+=`${cx.toFixed(2)} ${(y+z*.42).toFixed(2)} m ${(cx+z*.42).toFixed(2)} ${y.toFixed(2)} l ${cx.toFixed(2)} ${(y-z*.42).toFixed(2)} l ${(cx-z*.42).toFixed(2)} ${y.toFixed(2)} l h f `;
+     c+=`0.6 G ${Math.max(.4,z*.07).toFixed(2)} w ${(cx-z*2.6).toFixed(2)} ${y.toFixed(2)} m ${(cx-z*.85).toFixed(2)} ${y.toFixed(2)} l S ${(cx+z*.85).toFixed(2)} ${y.toFixed(2)} m ${(cx+z*2.6).toFixed(2)} ${y.toFixed(2)} l S `;
+    }
+    c+="Q\n";
+   }
+  });
+  const hs=D.size*.78;
+  if(p.head){
+   const txt=(p.recto?p.head.recto:p.head.verso)||"";
+   if(txt){
+    const up=txt.toUpperCase(),tr=hs*.12;const chars=[...up];
+    let tot=0;const ws=chars.map(ch=>{const w=measure(ch,"reg",hs);tot+=w+tr;return w;});tot-=tr;
+    const topF=D.folio.startsWith("top");
+    let x=topF?p.x0+(p.cw-tot)/2:(p.recto?p.x0+p.cw-tot:p.x0);
+    const y=s.H-(s.MT-hs*1.5);
+    c+=`BT /F0 ${hs.toFixed(2)} Tf 0.35 0.32 0.28 rg ${x.toFixed(2)} ${y.toFixed(2)} Td\n`;
+    chars.forEach((ch,i)=>{c+=`(${pdfBytes(ch)}) Tj ${ws[i]+tr>0?(ws[i]+tr).toFixed(2):0} 0 Td\n`;});
+    c+="ET\n";
+   }
+  }
+  if(p.folio){
+   const fs=D.size*.85,tw=measure(p.folio.text,"reg",fs);
+   let x=p.x0+(p.cw-tw)/2,y=s.H-(s.H-s.MB+D.size*1.9);
+   if(p.folio.pos.endsWith("outside"))x=p.recto?p.x0+p.cw-tw:p.x0;
+   if(p.folio.pos.startsWith("top")){x=p.recto?p.x0+p.cw-tw:p.x0;y=s.H-(s.MT-hs*1.5);}
+   c+=`BT /F0 ${fs.toFixed(2)} Tf 0.22 0.20 0.17 rg ${x.toFixed(2)} ${y.toFixed(2)} Td (${pdfBytes(p.folio.text)}) Tj ET\n`;
+  }
+  const z=pako.deflate(u8(c));
+  body[co]={dict:`<< /Length ${z.length} /Filter /FlateDecode >>`,data:z};
+  const fres=kinds.map((k,i)=>`/F${i} ${fRef[k]} 0 R`).join(" ");
+  body[po]=`<< /Type /Page /Parent ${O.pages} 0 R /MediaBox [0 0 ${s.W.toFixed(2)} ${s.H.toFixed(2)}] /Resources << /Font << ${fres} >> /ProcSet [/PDF /Text] >> /Contents ${co} 0 R >>`;
+ });
+ // outlines
+ const marks=DOC.chapterPages.map(c=>({title:`${c.num}. ${c.title}`,page:c.page}));
+ const outRefs=marks.map(()=>alloc());
+ body[O.out]=outRefs.length?`<< /Type /Outlines /First ${outRefs[0]} 0 R /Last ${outRefs[outRefs.length-1]} 0 R /Count ${outRefs.length} >>`:`<< /Type /Outlines /Count 0 >>`;
+ marks.forEach((m,i)=>{
+  const pg=DOC.pages[m.page];
+  body[outRefs[i]]=`<< /Title ${utf16(m.title)} /Parent ${O.out} 0 R ${i?`/Prev ${outRefs[i-1]} 0 R `:""}${i<outRefs.length-1?`/Next ${outRefs[i+1]} 0 R `:""}/Dest [${pageRefs[m.page]} 0 R /XYZ null ${(s.H-s.MT).toFixed(2)} null] >>`;
+ });
+ body[O.pages]=`<< /Type /Pages /Kids [${pageRefs.map(r=>r+" 0 R").join(" ")}] /Count ${pageRefs.length} >>`;
+ body[O.cat]=`<< /Type /Catalog /Pages ${O.pages} 0 R /Outlines ${O.out} 0 R /PageMode /UseOutlines /Lang (en-US) >>`;
+ const md=book.book_metadata,now=new Date();
+ const pad=x=>String(x).padStart(2,"0");
+ const ds=`D:${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}Z`;
+ body[O.info]=`<< /Title ${utf16(md.title||"Untitled")} /Author ${utf16(D.author||md.author||"")} /Subject ${utf16(md.subtitle||md.setting||"")} /Keywords ${utf16((md.tropes||[]).join(", "))} /Creator (Colophon Typesetting Studio) /Producer (Colophon PDF Writer) /CreationDate (${ds}) >>`;
+ // assemble
+ const chunks=[];let off=0;const push=b=>{chunks.push(b);off+=b.length;};
+ push(u8("%PDF-1.7\n"));push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+ const offs=[];
+ for(let i=1;i<=n;i++){
+  offs[i]=off;push(u8(`${i} 0 obj\n`));
+  const b=body[i];
+  if(b&&b.data){push(u8(b.dict+"\nstream\n"));push(b.data);push(u8("\nendstream"));}
+  else push(u8(String(b||"<< >>")));
+  push(u8("\nendobj\n"));
+ }
+ const xref=off;let x=`xref\n0 ${n+1}\n0000000000 65535 f \n`;
+ for(let i=1;i<=n;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+ x+=`trailer\n<< /Size ${n+1} /Root ${O.cat} 0 R /Info ${O.info} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ push(u8(x));
+ const total=chunks.reduce((a,b)=>a+b.length,0),out=new Uint8Array(total);
+ let p2=0;chunks.forEach(b=>{out.set(b,p2);p2+=b.length;});
+ return {bytes:out,embedded};
+}
+function utf16(s){
+ let h="FEFF";for(const ch of String(s)){const c=ch.codePointAt(0);
+  if(c>0xFFFF){const v=c-0x10000;h+=(0xD800+(v>>10)).toString(16).padStart(4,"0")+(0xDC00+(v&1023)).toString(16).padStart(4,"0");}
+  else h+=c.toString(16).padStart(4,"0");}
+ return "<"+h+">";
+}
+
+/* ── 13. DOCX WRITER ────────────────────────────────────────────────────── */
+const X=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const tw=v=>Math.round(v*20);
+async function buildDOCX(onStep){
+ onStep&&onStep("Building OOXML package");
+ const s=DOC.stats,md=book.book_metadata,author=D.author||md.author||"";
+ const fam=FACES[D.face].label,dfam=D.titleFace==="disp"?"Fraunces":fam;
+ const W=tw(s.W),H=tw(s.H);
+ const mar=`w:top="${tw(s.MT)}" w:right="${tw(s.MO)}" w:bottom="${tw(s.MB)}" w:left="${tw(s.MI)}" w:header="${tw(Math.max(18,s.MT*.55))}" w:footer="${tw(Math.max(18,s.MB*.5))}" w:gutter="0"`;
+ const runs=(txt,style)=>`<w:r><w:rPr>${style||""}</w:rPr><w:t xml:space="preserve">${X(txt)}</w:t></w:r>`;
+ const para=(txt,style,pPr)=>`<w:p><w:pPr>${pPr||""}${style?`<w:pStyle w:val="${style}"/>`:""}</w:pPr>${txt!==undefined?runs(txt):""}</w:p>`;
+ const ornTxt={stars:"*   *   *",dots:"•   •   •",leaf:"❦",diamond:"◆",rule:"———",space:""}[D.ornament];
+ const sect=(opts)=>{
+  const o=opts||{};
+  return `<w:sectPr>
+   <w:headerReference w:type="default" r:id="${o.front?"rH0":"rHodd"}"/>
+   <w:headerReference w:type="even" r:id="${o.front?"rH0":"rHeven"}"/>
+   <w:headerReference w:type="first" r:id="rH0"/>
+   <w:footerReference w:type="default" r:id="${o.front?"rFrom":"rFodd"}"/>
+   <w:footerReference w:type="even" r:id="${o.front?"rFrom":"rFeven"}"/>
+   <w:footerReference w:type="first" r:id="rF0"/>
+   <w:pgSz w:w="${W}" w:h="${H}"/><w:pgMar ${mar}/>${D.mirror?"<w:mirrorMargins/>":""}
+   ${o.start?`<w:pgNumType w:start="${o.start}" w:fmt="${o.fmt||"decimal"}"/>`:`<w:pgNumType w:fmt="${o.fmt||"decimal"}"/>`}
+   <w:titlePg/><w:type w:val="${D.recto&&!o.front?"oddPage":"nextPage"}"/></w:sectPr>`;
+ };
+ const endSect=o=>`<w:p><w:pPr>${sect(o)}</w:pPr></w:p>`;
+ let bodyXml="";
+ // front matter
+ if(D.fmHalf)bodyXml+=para(md.title,"HalfTitle");
+ if(D.fmTitle){
+  bodyXml+=para(md.title,"TitlePage");
+  if(md.subtitle)bodyXml+=para(md.subtitle,"Subtitle");
+  bodyXml+=para(author,"AuthorName");
+  if(D.imprint)bodyXml+=para(D.imprint,"Imprint");
+ }
+ if(D.fmCopy){
+  const yr=new Date().getFullYear();
+  [`${md.title}${md.subtitle?" — "+md.subtitle:""}`,`Copyright © ${yr} ${author}. All rights reserved.`,
+   "No part of this book may be reproduced in any form without written permission from the publisher, except for brief quotations in reviews.",
+   "This is a work of fiction. Names, characters, places, and incidents are products of the author’s imagination or are used fictitiously. Any resemblance to actual persons, living or dead, events, or locales is entirely coincidental.",
+   `First edition · ${yr}`,D.imprint,"Interior design & typesetting: Colophon Typesetting Studio","ISBN: (assign in KDP)","Printed in the United States of America"]
+   .filter(Boolean).forEach(t=>bodyXml+=para(t,"Copyright"));
+ }
+ if(D.fmDed&&D.dedication.trim())bodyXml+=para(D.dedication,"Dedication");
+ if(D.fmEpi&&D.epigraph.trim()){bodyXml+=para(D.epigraph,"Epigraph");if(D.epiAttr)bodyXml+=para(D.epiAttr,"EpigraphAttr");}
+ if(D.fmToc){
+  bodyXml+=para("Contents","FrontHead");
+  DOC.chapterPages.forEach(c=>{
+   const pg=DOC.pages[c.page],lab=pg.num?pg.num.label:"";
+   bodyXml+=`<w:p><w:pPr><w:pStyle w:val="TOCEntry"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tw(s.cw)}"/></w:tabs></w:pPr>${runs(c.num+".  "+c.title)}<w:r><w:tab/></w:r>${runs(lab)}</w:p>`;
+  });
+ }
+ bodyXml+=endSect({front:true,fmt:"lowerRoman",start:1});
+ // body
+ const chapters=activeChapters();
+ chapters.forEach((o,n)=>{
+  const num=D.origNums?(o.c.chapter_number||n+1):n+1;
+  if(D.chapStyle==="label")bodyXml+=para("CHAPTER "+numWord(num).toUpperCase(),"ChapterLabel");
+  else if(D.chapStyle==="word")bodyXml+=para(numWord(num).toUpperCase(),"ChapterLabel");
+  else if(D.chapStyle==="numeral")bodyXml+=para(String(num),"ChapterLabel");
+  bodyXml+=`<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${runs(o.c.chapter_title||"Untitled")}</w:p>`;
+  if(D.ruleAfterTitle&&ornTxt)bodyXml+=para(ornTxt,"Ornament");
+  if(D.showPov&&o.c.pov_character)bodyXml+=para("POV · "+o.c.pov_character,"EpigraphAttr");
+  const blocks=(o.c.content||"").split(/\n{2,}/).map(t=>t.trim()).filter(Boolean);
+  let first=true;
+  blocks.forEach(b=>{
+   if(/^(\*\s*\*\s*|---|—|⁂|#)$/.test(b)){if(ornTxt)bodyXml+=para(ornTxt,"Ornament");first=true;return;}
+   const drop=first&&D.dropCap;
+   const pPr=`<w:pStyle w:val="${first?"BodyFirst":"BodyText"}"/>${drop?`<w:framePr w:wrap="around" w:vAnchor="text" w:hAnchor="text" w:dropCap="drop" w:lines="${D.dropLines}" w:hRule="atLeast"/>`:""}`;
+   bodyXml+=para(b.replace(/\n/g," "),null,pPr);
+   first=false;
+  });
+  if(n<chapters.length-1)bodyXml+=endSect({});
+ });
+ // back matter
+ const back=(h,t)=>{bodyXml+=endSect({});bodyXml+=para(h,"FrontHead");
+  (t||"").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach((x,i)=>bodyXml+=para(x,i?"BodyText":"BodyFirst"));};
+ if(D.bmAbout&&D.about.trim())back("About the Author",D.about);
+ if(D.bmAck&&D.ack.trim())back("Acknowledgments",D.ack);
+ if(D.bmColophon){back("Colophon",`This book was set in ${fam}${D.titleFace==="disp"?" with Fraunces display":""} at ${D.size} pt on ${D.lead.toFixed(2)} leading, in a ${s.trim.w} × ${s.trim.h} inch page. Composed in Colophon Typesetting Studio.`);}
+ const finalSect=sect({});
+ const document_=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${bodyXml}${finalSect}</w:body></w:document>`;
+ const styleDef=(id,name,extra,base)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${base||"Normal"}"/><w:pPr>${extra.p||""}</w:pPr><w:rPr>${extra.r||""}</w:rPr></w:style>`;
+ const sz=v=>`<w:sz w:val="${Math.round(v*2)}"/><w:szCs w:val="${Math.round(v*2)}"/>`;
+ const fontsTag=f=>`<w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr>${fontsTag(fam)}${sz(D.size)}<w:lang w:val="en-US"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${tw(D.size*D.lead)}" w:lineRule="exact"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="${tw(D.size*D.lead)}" w:lineRule="exact"/><w:jc w:val="${D.align==="justify"?"both":"left"}"/><w:widowControl/></w:pPr><w:rPr>${fontsTag(fam)}${sz(D.size)}</w:rPr></w:style>
+${styleDef("BodyText","Body Text",{p:`<w:ind w:firstLine="${tw(D.indent*D.size)}"/>`})}
+${styleDef("BodyFirst","Body First",{p:`<w:ind w:firstLine="0"/>`})}
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="BodyFirst"/><w:pPr><w:keepNext/><w:jc w:val="center"/><w:spacing w:before="${tw(D.sink*72)}" w:after="${tw(D.size*1.4)}" w:line="${tw(D.size*1.9)}" w:lineRule="exact"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr>${fontsTag(dfam)}<w:b/>${sz(D.size*1.5)}</w:rPr></w:style>
+${styleDef("ChapterLabel","Chapter Label",{p:`<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="${tw(D.sink*72)}" w:after="${tw(D.size*.9)}"/>`,r:`${sz(D.size*.8)}<w:spacing w:val="${tw(D.size*.22)}"/>`})}
+${styleDef("Ornament","Ornament",{p:`<w:jc w:val="center"/><w:spacing w:before="${tw(D.size*.8)}" w:after="${tw(D.size*.8)}"/>`,r:sz(D.size*.95)})}
+${styleDef("TitlePage","Title Page",{p:`<w:jc w:val="center"/><w:spacing w:before="${tw(D.sink*72+120)}" w:after="${tw(D.size*1.2)}" w:line="${tw(D.size*2.4)}" w:lineRule="exact"/>`,r:`${fontsTag(dfam)}<w:b/>${sz(D.size*2.1)}`})}
+${styleDef("HalfTitle","Half Title",{p:`<w:jc w:val="center"/><w:spacing w:before="2600"/>`,r:`${fontsTag(dfam)}${sz(D.size*1.5)}<w:spacing w:val="${tw(D.size*.1)}"/>`})}
+${styleDef("Subtitle","Subtitle",{p:`<w:jc w:val="center"/><w:spacing w:after="${tw(D.size*1.6)}"/>`,r:`<w:i/>${sz(D.size*1.05)}`})}
+${styleDef("AuthorName","Author Name",{p:`<w:jc w:val="center"/><w:spacing w:before="${tw(D.size*2)}"/>`,r:`${sz(D.size*1.15)}<w:spacing w:val="${tw(D.size*.14)}"/>`})}
+${styleDef("Imprint","Imprint",{p:`<w:jc w:val="center"/><w:spacing w:before="1800"/>`,r:sz(D.size*.78)})}
+${styleDef("Copyright","Copyright",{p:`<w:jc w:val="left"/><w:spacing w:before="${tw(D.size*.5)}" w:line="${tw(D.size*1.25)}" w:lineRule="exact"/><w:ind w:firstLine="0"/>`,r:sz(D.size*.8)})}
+${styleDef("Dedication","Dedication",{p:`<w:jc w:val="center"/><w:spacing w:before="3200"/>`,r:`<w:i/>${sz(D.size*1.05)}`})}
+${styleDef("Epigraph","Epigraph",{p:`<w:jc w:val="center"/><w:spacing w:before="2800"/><w:ind w:left="${tw(s.cw*.14)}" w:right="${tw(s.cw*.14)}" w:firstLine="0"/>`,r:`<w:i/>${sz(D.size)}`})}
+${styleDef("EpigraphAttr","Epigraph Attribution",{p:`<w:jc w:val="center"/><w:spacing w:before="${tw(D.size*.6)}"/>`,r:sz(D.size*.85)})}
+${styleDef("FrontHead","Front Head",{p:`<w:jc w:val="center"/><w:spacing w:before="${tw(D.sink*72)}" w:after="${tw(D.size*1.8)}"/><w:outlineLvl w:val="0"/>`,r:`${fontsTag(dfam)}<w:b/>${sz(D.size*1.2)}<w:spacing w:val="${tw(D.size*.14)}"/>`})}
+${styleDef("TOCEntry","TOC Entry",{p:`<w:ind w:firstLine="0"/><w:spacing w:line="${tw(D.size*1.85)}" w:lineRule="exact"/>`,r:sz(D.size*.98)})}
+${styleDef("HeadRun","Running Head",{p:`<w:spacing w:line="240" w:lineRule="auto"/>`,r:`${sz(D.size*.78)}<w:spacing w:val="${tw(D.size*.1)}"/>`})}
+</w:styles>`;
+ const hdr=(txt,align)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:pStyle w:val="HeadRun"/><w:jc w:val="${align}"/></w:pPr>${runs((txt||"").toUpperCase())}</w:p></w:hdr>`;
+ const fld=`<w:r><w:fldChar w:fldCharBegin="1"/></w:r>`;
+ const ftr=(align,fmt)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:pStyle w:val="HeadRun"/><w:jc w:val="${align}"/></w:pPr>
+<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+ const emptyH=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p/></w:hdr>`;
+ const emptyF=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p/></w:ftr>`;
+ const settings=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:zoom w:percent="100"/><w:evenAndOddHeaders/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:updateFields w:val="true"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
+ const fontTable=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:font w:name="${fam}"><w:panose1 w:val="02020603050405020304"/><w:charset w:val="00"/><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font><w:font w:name="${dfam}"><w:charset w:val="00"/><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font></w:fonts>`;
+ const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`;
+ const drels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
+<Relationship Id="rFonts" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>
+<Relationship Id="rHeven" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="headerEven.xml"/>
+<Relationship Id="rHodd" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="headerOdd.xml"/>
+<Relationship Id="rH0" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="headerEmpty.xml"/>
+<Relationship Id="rFeven" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footerEven.xml"/>
+<Relationship Id="rFodd" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footerOdd.xml"/>
+<Relationship Id="rF0" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footerEmpty.xml"/>
+<Relationship Id="rFrom" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footerRoman.xml"/></Relationships>`;
+ const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
+<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>
+${["headerEven","headerOdd","headerEmpty"].map(n=>`<Override PartName="/word/${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>`).join("")}
+${["footerEven","footerOdd","footerEmpty","footerRoman"].map(n=>`<Override PartName="/word/${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`).join("")}
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`;
+ const core=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>${X(md.title||"")}</dc:title><dc:creator>${X(author)}</dc:creator><dc:description>${X(md.blurb||"")}</dc:description>
+<cp:keywords>${X((md.tropes||[]).join(", "))}</cp:keywords><cp:lastModifiedBy>Colophon Typesetting Studio</cp:lastModifiedBy>
+<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created></cp:coreProperties>`;
+ const app=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Colophon Typesetting Studio</Application><Pages>${s.pages}</Pages><Words>${s.words}</Words><Characters>${s.chars}</Characters></Properties>`;
+ const zip=new JSZip();
+ zip.file("[Content_Types].xml",ct);zip.folder("_rels").file(".rels",rels);
+ const w=zip.folder("word");
+ w.file("document.xml",document_);w.file("styles.xml",styles);w.file("settings.xml",settings);w.file("fontTable.xml",fontTable);
+ w.file("headerEven.xml",hdr(D.headVerso==="author"?author:D.headVerso==="title"?md.title:"","left"));
+ w.file("headerOdd.xml",hdr(D.headRecto==="title"?md.title:D.headRecto==="author"?author:"","right"));
+ w.file("headerEmpty.xml",emptyH);
+ w.file("footerEven.xml",ftr(D.folio.endsWith("outside")?"left":"center"));
+ w.file("footerOdd.xml",ftr(D.folio.endsWith("outside")?"right":"center"));
+ w.file("footerRoman.xml",ftr("center","lowerRoman"));
+ w.file("footerEmpty.xml",emptyF);
+ w.folder("_rels").file("document.xml.rels",drels);
+ zip.folder("docProps").file("core.xml",core);zip.folder("docProps").file("app.xml",app);
+ onStep&&onStep("Compressing package");
+ return zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+
+/* ── 14. KDP PACKAGE ────────────────────────────────────────────────────── */
+function slug(){return (book.book_metadata.title||"book").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"book";}
+function dl(blob,name){
+ const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1200);
+}
+async function buildKDP(onStep,pdfBytes){
+ const s=DOC.stats,md=book.book_metadata,author=D.author||md.author||"";
+ const sp=s.spine,bleed=.125,fullW=s.trim.w*2+sp+bleed*2,fullH=s.trim.h+bleed*2;
+ const zip=new JSZip();
+ onStep&&onStep("Packing interior PDF");
+ zip.file(`interior/${slug()}-interior-${s.trim.id}-${s.pages}pp.pdf`,pdfBytes);
+ onStep&&onStep("Packing editable manuscript");
+ zip.file(`manuscript/${slug()}.docx`,await buildDOCX());
+ zip.file(`source/${slug()}.json`,JSON.stringify(book,null,2));
+ const sc=52,u=v=>+(v*sc).toFixed(2);
+ const tpl=`<svg xmlns="http://www.w3.org/2000/svg" width="${fullW}in" height="${fullH}in" viewBox="0 0 ${u(fullW)} ${u(fullH)}">
+<rect width="${u(fullW)}" height="${u(fullH)}" fill="#ffffff"/>
+<rect x="${u(bleed)}" y="${u(bleed)}" width="${u(s.trim.w*2+sp)}" height="${u(s.trim.h)}" fill="none" stroke="#D2542A" stroke-width="1.5"/>
+<rect x="${u(bleed+s.trim.w)}" y="${u(bleed)}" width="${u(sp)}" height="${u(s.trim.h)}" fill="#F2E3D0" stroke="#D2542A" stroke-width="1"/>
+<g stroke="#7FA8B8" stroke-dasharray="6 4" fill="none">
+<rect x="${u(bleed+.25)}" y="${u(bleed+.25)}" width="${u(s.trim.w-.5)}" height="${u(s.trim.h-.5)}"/>
+<rect x="${u(bleed+s.trim.w+sp+.25)}" y="${u(bleed+.25)}" width="${u(s.trim.w-.5)}" height="${u(s.trim.h-.5)}"/></g>
+<rect x="${u(bleed+s.trim.w-2.25)}" y="${u(bleed+s.trim.h-1.45)}" width="${u(2)}" height="${u(1.2)}" fill="#EFEFEF" stroke="#999"/>
+<text x="${u(bleed+s.trim.w-1.25)}" y="${u(bleed+s.trim.h-.8)}" font-size="10" text-anchor="middle" font-family="sans-serif">ISBN BARCODE 2 × 1.2 in</text>
+<text x="${u(fullW/2)}" y="${u(fullH)-5}" font-size="10" text-anchor="middle" font-family="sans-serif">FULL WRAP ${fullW.toFixed(3)} × ${fullH.toFixed(3)} in — SPINE ${sp.toFixed(3)} in — ${s.pages} pages, ${PAPER[D.paper].label} stock</text></svg>`;
+ zip.file("cover/cover-template.svg",tpl);
+ zip.file("cover/cover-dimensions.json",JSON.stringify({trim:{w:s.trim.w,h:s.trim.h,unit:"in"},pages:s.pages,paper:D.paper,
+  spineWidthIn:+sp.toFixed(4),bleedIn:bleed,fullWrapIn:{w:+fullW.toFixed(4),h:+fullH.toFixed(4)},
+  safeTextMarginIn:.25,barcodeAreaIn:{w:2,h:1.2},spineTextAllowed:s.pages>=79,
+  pxAt300dpi:{w:Math.round(fullW*300),h:Math.round(fullH*300)}},null,2));
+ const kw=(md.tropes||[]).slice(0,7);
+ zip.file("metadata/kdp-metadata.json",JSON.stringify({title:md.title,subtitle:md.subtitle,author,description:md.blurb,
+  keywords:kw,categories:["Fiction / Romance / Contemporary","Fiction / Family Life","Fiction / Literary"],
+  language:"English",trim:s.trim.id,paper:D.paper,ink:"black",pages:s.pages,listPriceUSD:D.price,
+  estimatedPrintCostUSD:+printCost(s.pages).toFixed(2),estimatedRoyaltyUSD:+Math.max(0,D.price*.6-printCost(s.pages)).toFixed(2)},null,2));
+ const html=(md.blurb||"").split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("");
+ zip.file("metadata/description.html",`<h2>${esc(md.title)}</h2>${html}<p><b>${esc((md.tropes||[]).slice(0,5).join(" · "))}</b></p>`);
+ zip.file("metadata/keywords.txt",kw.map((k,i)=>`${i+1}. ${k}`).join("\n"));
+ const fails=DOC.checks.filter(c=>c.st==="fail"),warns=DOC.checks.filter(c=>c.st==="warn");
+ zip.file("PREFLIGHT.md",`# Preflight — ${md.title}
+Generated ${new Date().toLocaleString()} by Colophon Typesetting Studio.
+
+## Specification
+- Trim: **${s.trim.w} × ${s.trim.h} in** (${s.trim.id})
+- Pages: **${s.pages}** (${s.body} body pages, ${DOC.pages.filter(p=>p.kind==="blank").length} intentional blanks)
+- Paper: **${PAPER[D.paper].label}**, black ink, no bleed interior
+- Margins: inside ${D.mIn}″ · outside ${D.mOut}″ · top ${D.mTop}″ · bottom ${D.mBottom}″ (mirrored: ${D.mirror})
+- Type: ${FACES[D.face].label} ${D.size} pt / ${D.lead.toFixed(2)} leading, ${D.align}
+- Spine: **${sp.toFixed(3)}″** · full wrap **${fullW.toFixed(3)} × ${fullH.toFixed(3)}″**
+- Words: ${nf(s.words)} across ${s.chapters} chapters
+
+## Checks
+${DOC.checks.map(c=>`- [${c.st==="pass"?"x":c.st==="fail"?"!":" "}] **${c.label}** — ${c.detail}`).join("\n")}
+
+## Upload order
+1. KDP Bookshelf → Create paperback → enter title, author, description (metadata/description.html).
+2. Upload **interior/*.pdf**. Choose ${PAPER[D.paper].label} paper, ${s.trim.w} × ${s.trim.h} trim, no bleed.
+3. Build the cover to **cover/cover-template.svg** (${fullW.toFixed(3)} × ${fullH.toFixed(3)} in @ 300 dpi = ${Math.round(fullW*300)} × ${Math.round(fullH*300)} px).
+4. Review in the Print Previewer — confirm no text crosses the safe margin.
+${fails.length?`\n## Blocking issues\n${fails.map(f=>"- "+f.label+": "+f.detail).join("\n")}`:"\nNo blocking issues detected."}
+${warns.length?`\n## Warnings\n${warns.map(f=>"- "+f.label+": "+f.detail).join("\n")}`:""}
+
+## Note on the DOCX
+The manuscript DOCX carries the same styles, mirrored margins, running heads and drop caps, but Word repaginates on open. Use the PDF for press; use the DOCX for editing.
+`);
+ onStep&&onStep("Compressing KDP bundle");
+ return zip.generateAsync({type:"blob",compression:"DEFLATE"});
+}
+
+/* ── 15. EXPORT FLOW ────────────────────────────────────────────────────── */
+function modal(title,bodyHtml,actions){
+ closeModal();
+ const sc=ce("div","scrim");
+ const m=ce("div","modal");
+ m.innerHTML=`<header><h2>${esc(title)}</h2><button class="btn icon sm" id="mX">✕</button></header><div class="mbody">${bodyHtml}</div>`;
+ if(actions&&actions.length){const f=document.createElement("footer");actions.forEach(a=>{const b=ce("button","btn "+(a.cls||""),a.l);b.onclick=()=>{a.fn?a.fn():closeModal();};f.appendChild(b);});m.appendChild(f);}
+ sc.appendChild(m);sc.onclick=e=>{if(e.target===sc)closeModal();};
+ $("modalRoot").appendChild(sc);
+ const x=$("mX");if(x)x.onclick=closeModal;
+ return m;
+}
+function closeModal(){$("modalRoot").innerHTML="";}
+let exporting=false;
+async function runExport(fmt){
+ if(exporting)return;exporting=true;
+ const fails=DOC.checks.filter(c=>c.st==="fail");
+ const names={docx:"Word manuscript",pdf:"Press-ready PDF",kdp:"KDP paperback bundle"};
+ const steps=["Composing pages","Preparing typography",fmt==="docx"?"Writing OOXML":"Embedding fonts",fmt==="kdp"?"Assembling bundle":"Compressing","Saving file"];
+ const m=modal("Export · "+names[fmt],
+  `${fails.length?`<div class="chk fail"><i>✕</i><div><b>${fails.length} blocking preflight issue${fails.length>1?"s":""}</b><span>${esc(fails[0].detail)} You can still export, but fix this before upload.</span></div></div>`:`<div class="chk pass"><i>✓</i><div><b>Preflight clear</b><span>${DOC.stats.pages} pages · ${DOC.stats.trim.w}×${DOC.stats.trim.h} in · ${PAPER[DOC.paper||D.paper].label} stock.</span></div></div>`}
+   <div class="steps" id="expSteps">${steps.map((s,i)=>`<div class="stp" data-i="${i}"><span class="bul">${i+1}</span><span>${s}</span></div>`).join("")}</div>
+   <div class="bar"><i id="expBar"></i></div>
+   <div class="hint" id="expNote">${fmt==="docx"?"Word repaginates on open; styles, mirrored margins, drop caps and running heads are preserved.":fmt==="pdf"?"Fixed to this proof, page for page, with bookmarks and embedded TrueType fonts.":"Interior PDF + editable DOCX + to-scale cover template + metadata + preflight report."}</div>`,
+  [{l:"Close",cls:"ghost"}]);
+ const setStep=(i,state)=>{const e=m.querySelector(`.stp[data-i="${i}"]`);if(e)e.className="stp "+state;
+  const b=$("expBar");if(b)b.style.width=((i+1)/steps.length*100)+"%";};
+ const note=t=>{const n=$("expNote");if(n)n.textContent=t;};
+ try{
+  setStep(0,"run");await frame();compose();setStep(0,"done");
+  setStep(1,"run");await ensureFonts();await frame();setStep(1,"done");
+  let blob,name;
+  if(fmt==="docx"){
+   setStep(2,"run");blob=await buildDOCX(t=>note(t));setStep(2,"done");
+   setStep(3,"done");name=slug()+".docx";
+  }else{
+   setStep(2,"run");const r=await buildPDF(t=>note(t));setStep(2,"done");
+   note(r.embedded?"TrueType fonts embedded (FontFile2).":"Font CDN unavailable — fell back to core PDF fonts.");
+   if(fmt==="pdf"){setStep(3,"done");blob=new Blob([r.bytes],{type:"application/pdf"});name=slug()+"-interior.pdf";}
+   else{setStep(3,"run");blob=await buildKDP(t=>note(t),r.bytes);setStep(3,"done");name=slug()+"-kdp.zip";}
+  }
+  setStep(4,"run");dl(blob,name);await frame();setStep(4,"done");
+  note(`Saved ${name} · ${(blob.size/1024).toFixed(0)} KB`);
+  toast("Exported "+name,"ok");sfx("press");
+ }catch(err){
+  console.error(err);
+  m.querySelectorAll(".stp.run").forEach(e=>e.className="stp err");
+  note("Export failed: "+(err&&err.message||err));
+  toast("Export failed — "+(err&&err.message||"see console"),"bad");
+ }finally{exporting=false;}
+}
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
+async function ensureFonts(){
+ const list=[fontStr("reg",12),fontStr("it",12),fontStr("bold",12),fontStr("disp",12)];
+ try{await Promise.all(list.map(f=>document.fonts.load(f,"Hamburgefonstiv 0123")));await document.fonts.ready;}catch(e){}
+}
+
+/* ── 16. IMPORT / EXPORT JSON ───────────────────────────────────────────── */
+function ingest(text,filename){
+ let data;
+ try{data=JSON.parse(text);}catch(e){toast("Invalid JSON: "+e.message,"bad");return false;}
+ if(!data.chapters&&data.book&&data.book.chapters)data=data.book;
+ const errs=validate(data).filter(e=>e.st==="fail");
+ if(errs.length){toast("Schema error: "+errs[0].label,"bad");
+  modal("Import rejected",`<div class="chk fail"><i>✕</i><div><b>${esc(errs[0].label)}</b><span>${esc(errs[0].detail)}</span></div></div>
+  <div class="hint">Expected shape:<br><code>{ "book_metadata": {...}, "characters": [...], "chapters": [{ "chapter_number":1, "chapter_title":"…", "pov_character":"…", "content":"…" }] }</code></div>`,[{l:"Close",cls:"ghost"}]);
+  return false;}
+ book=data;book._filename=filename||"imported.json";book._sample=false;delete book._excerpt;
+ if(!book.book_metadata.author)book.book_metadata.author=D.author||"";
+ excluded=new Set();UI.page=0;renderLeft();recompose();persist();
+ toast(`Loaded ${book.chapters.length} chapters · ${nf(book.chapters.reduce((a,c)=>a+wordCount(c.content),0))} words`,"ok");sfx("press");
+ return true;
+}
+function toast(msg,kind,action){
+ const t=ce("div","toast "+(kind||""));
+ t.appendChild(ce("span",null,esc(msg)));
+ if(action){const b=ce("button",null,action.label);b.onclick=()=>{action.fn();t.remove();};t.appendChild(b);}
+ $("toasts").appendChild(t);
+ setTimeout(()=>{t.style.transition="opacity .3s,transform .3s";t.style.opacity="0";t.style.transform="translateX(-12px)";setTimeout(()=>t.remove(),320);},action?7000:3600);
+}
+
+/* ── 17. WIRING ─────────────────────────────────────────────────────────── */
+function setFmt(f){UI.fmt=f;document.querySelectorAll("#fmtSel button").forEach(b=>b.classList.toggle("on",b.dataset.f===f));
+ $("fmtLabel").textContent=f.toUpperCase();persist();}
+function setView(v){
+ UI.view=v;document.querySelectorAll("#viewSel button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ $("spread").style.display=v==="pages"?"flex":"none";
+ $("sheetWrap").style.display=v==="sheet"?"block":"none";
+ $("coverView").style.display=v==="cover"?"block":"none";
+ $("pagerBox").style.opacity=v==="cover"?".4":"1";
+ if(v==="sheet")drawSheet();if(v==="cover")renderCover();if(v==="pages")renderStage();
+ persist();
+}
+function bind(){
+ document.querySelectorAll("#fmtSel button").forEach(b=>b.onclick=()=>{setFmt(b.dataset.f);sfx("tick");});
+ document.querySelectorAll("#viewSel button").forEach(b=>b.onclick=()=>{setView(b.dataset.v);sfx("tick");});
+ $("exportBtn").onclick=()=>runExport(UI.fmt);
+ $("prevP").onclick=()=>{goPage(UI.page-(UI.spread?2:1));sfx("page");};
+ $("nextP").onclick=()=>{goPage(UI.page+(UI.spread?2:1));sfx("page");};
+ $("pageIn").onchange=e=>{goPage((parseInt(e.target.value,10)||1)-1);sfx("page");};
+ $("spreadBtn").onclick=()=>{UI.spread=!UI.spread;sfx("tick");renderStage();persist();};
+ $("guidesBtn").onclick=()=>{UI.guides=!UI.guides;sfx("tick");renderStage();};
+ $("zIn").onclick=()=>{UI.zoom=clamp(UI.zoom*1.18,.3,3);renderStage();persist();};
+ $("zOut").onclick=()=>{UI.zoom=clamp(UI.zoom/1.18,.3,3);renderStage();persist();};
+ $("zFit").onclick=()=>{UI.zoom=1;renderStage();persist();};
+ $("jumpCh").onchange=e=>{if(e.target.value!==""){goPage(parseInt(e.target.value,10));sfx("page");}};
+ $("map").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();goPage(Math.round((e.clientX-r.left)/r.width*(DOC.pages.length-1)));sfx("page");};
+ $("sheet").onclick=e=>{const cv=e.currentTarget,g=cv._geo;if(!g)return;const r=cv.getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;const col=Math.floor(x/(g.tw+12)),row=Math.floor(y/(g.th+22));
+  const i=row*g.cols+col;if(i>=0&&i<DOC.pages.length){UI.page=i;setView("pages");goPage(i);sfx("page");}};
+ $("soundBtn").onclick=()=>{UI.sound=!UI.sound;$("soundBtn").textContent=UI.sound?"♪":"✕";$("soundBtn").style.color=UI.sound?"":"var(--dim)";if(UI.sound)sfx("tick");persist();};
+ $("helpBtn").onclick=()=>modal("Keyboard & workflow",
+  `<div class="checks">
+   ${[["← / →","Turn the proof one page or spread"],["S","Toggle single / spread"],["G","Toggle margin & baseline guides"],["E","Export the selected format"],["/","Focus chapter search"],["1 · 2 · 3","Proof · Contact sheet · Cover"]].map(([k,v])=>`<div class="chk info"><i>⌘</i><div><b>${k}</b><span>${v}</span></div></div>`).join("")}
+   </div><div class="hint">Everything in the right rail applies live — the engine recomposes the whole book on each change (typically under 60 ms). Your manuscript and design persist in this browser.</div>`,
+  [{l:"Got it",cls:"primary"}]);
+ $("preflightPill").onclick=()=>{setView("cover");setTimeout(()=>{const c=$("coverChecks");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});},80);};
+ $("tglL").onclick=()=>{document.body.classList.toggle("leftopen");document.body.classList.remove("rightopen");};
+ $("tglR").onclick=()=>{document.body.classList.toggle("rightopen");document.body.classList.remove("leftopen");};
+ $("importBtn").onclick=()=>$("fileIn").click();
+ $("fileIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>ingest(String(r.result),f.name);r.readAsText(f);e.target.value="";};
+ const dz=$("drop");
+ ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag");}));
+ ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag");}));
+ dz.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const r=new FileReader();r.onload=()=>ingest(String(r.result),f.name);r.readAsText(f);});
+ window.addEventListener("dragover",e=>e.preventDefault());
+ window.addEventListener("drop",e=>e.preventDefault());
+ $("pasteBtn").onclick=()=>{
+  modal("Paste manuscript JSON",`<textarea id="pasteArea" rows="14" style="font-family:var(--mono);font-size:11px" placeholder='{ "book_metadata": { "title": "…" }, "chapters": [ … ] }'></textarea>
+   <div class="hint">Accepts the full novel schema. Existing edits are replaced; the sample can be restored any time.</div>`,
+   [{l:"Cancel",cls:"ghost"},{l:"Load manuscript",cls:"primary",fn:()=>{const v=$("pasteArea").value.trim();if(!v){toast("Nothing pasted","bad");return;}if(ingest(v,"pasted.json"))closeModal();}}]);
+  setTimeout(()=>$("pasteArea").focus(),50);
+ };
+ $("dlJson").onclick=()=>{dl(new Blob([JSON.stringify(book,null,2)],{type:"application/json"}),slug()+".json");toast("Manuscript JSON saved","ok");};
+ $("resetBook").onclick=()=>{const old=book;book=JSON.parse(JSON.stringify(SAMPLE));excluded=new Set();UI.page=0;renderLeft();recompose();persist();
+  toast("Sample restored","ok",{label:"Undo",fn:()=>{book=old;renderLeft();recompose();}});};
+ ["mTitle","mSub","mSetting"].forEach(id=>{$(id).oninput=e=>{const k={mTitle:"title",mSub:"subtitle",mSetting:"setting"}[id];book.book_metadata[k]=e.target.value;scheduleCompose();};});
+ $("mAuthor").oninput=e=>{D.author=e.target.value;book.book_metadata.author=e.target.value;scheduleCompose();};
+ $("chSearch").oninput=e=>{UI.search=e.target.value;renderChapters();};
+ $("chSort").onchange=e=>{UI.sort=e.target.value;renderChapters();};
+ $("selAll").onclick=()=>{excluded=new Set();renderChapters();scheduleCompose();toast("All chapters included","ok");};
+ $("selNone").onclick=()=>{excluded=new Set(book.chapters.map((_,i)=>i));renderChapters();scheduleCompose();
+  toast("All chapters excluded","bad",{label:"Undo",fn:()=>{excluded=new Set();renderChapters();scheduleCompose();}});};
+ $("addCh").onclick=()=>editChapter(-1);
+ window.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))&&e.key!=="Escape")return;
+  if(e.key==="ArrowRight"){goPage(UI.page+(UI.spread?2:1));sfx("page");}
+  else if(e.key==="ArrowLeft"){goPage(UI.page-(UI.spread?2:1));sfx("page");}
+  else if(e.key.toLowerCase()==="s"){UI.spread=!UI.spread;renderStage();}
+  else if(e.key.toLowerCase()==="g"){UI.guides=!UI.guides;renderStage();}
+  else if(e.key.toLowerCase()==="e"){runExport(UI.fmt);}
+  else if(e.key==="1")setView("pages");else if(e.key==="2")setView("sheet");else if(e.key==="3")setView("cover");
+  else if(e.key==="/"){e.preventDefault();$("chSearch").focus();}
+  else if(e.key==="Escape"){closeModal();document.querySelectorAll(".drawer").forEach(d=>d.remove());document.body.classList.remove("leftopen","rightopen");}
+ });
+ let rt=null;
+ window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{renderStage();if(UI.view==="sheet")drawSheet();},140);});
+ $("stageBody").addEventListener("wheel",e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();
+  UI.zoom=clamp(UI.zoom*(e.deltaY<0?1.08:1/1.08),.3,3);renderStage();
+ },{passive:false});
+}
+
+/* ── 18. BOOT ───────────────────────────────────────────────────────────── */
+(async function boot(){
+ if(!D.author)D.author=book.book_metadata.author||"";
+ buildControls();bind();renderLeft();
+ setFmt(UI.fmt);$("soundBtn").textContent=UI.sound?"♪":"✕";
+ await ensureFonts();
+ mcache.clear();
+ recompose();setView(UI.view);
+ setTimeout(()=>{$("veil").classList.add("gone");setTimeout(()=>{const v=$("veil");if(v)v.remove();},600);},260);
+ setTimeout(()=>{if($("veil")){$("veil").classList.add("gone");setTimeout(()=>{const v=$("veil");if(v)v.remove();},600);}},4200);
+ setTimeout(()=>toast("Sample manuscript set · drop your own JSON to replace it","ok"),1200);
+})();
+</script>
+</body>
+</html>
