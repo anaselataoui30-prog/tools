@@ -1,0 +1,6 @@
+{
+  "name": "Password Generator",
+  "description": "Create strong random passwords with custom length, symbols and numbers. Private: made in your browser.",
+  "category": "Generators",
+  "keywords": ["strong password", "random password", "password maker", "secure password generator"]
+}
