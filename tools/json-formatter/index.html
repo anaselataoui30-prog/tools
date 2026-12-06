@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Formatter & Validator – Beautify, Minify & Fix JSON Online</title>
+  <meta name="description" content="Free JSON formatter and validator. Beautify, minify and validate JSON with clear error messages showing the exact line and column. Private: runs in your browser, nothing is uploaded.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/json-formatter/">
+  <meta property="og:title" content="JSON Formatter & Validator – Beautify, Minify & Fix JSON Online">
+  <meta property="og:description" content="Format, minify and validate JSON with exact error locations. Runs in your browser.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How do I format JSON online?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Paste your JSON into the box and click Format. The tool checks that it is valid and then re-indents it with 2 spaces, 4 spaces or tabs, as you choose."}},
+      {"@type": "Question", "name": "What are the most common JSON errors?",
+       "acceptedAnswer": {"@type": "Answer", "text": "The most common mistakes are a trailing comma after the last item, single quotes instead of double quotes, unquoted property names, and missing commas or brackets. The validator shows the line and column of the first error."}},
+      {"@type": "Question", "name": "What is the difference between formatting and minifying JSON?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Formatting adds line breaks and indentation so people can read the data. Minifying removes all unnecessary whitespace to make the file smaller for sending over a network."}},
+      {"@type": "Question", "name": "Is my JSON uploaded to a server?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs in your browser, so API responses, tokens and private data never leave your device."}},
+      {"@type": "Question", "name": "Will formatting change my data?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. Formatting and minifying only change whitespace, and numbers and strings are kept exactly as written. Only the optional Sort keys feature rewrites the data, and it may round numbers longer than 15 digits."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --good: #1e8e4e; --bad: #c0392b; --bad-soft: #fdecea; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44; --good: #4cc27f; --bad: #ff7b6b; --bad-soft: #3a1f1d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    button, select { font: inherit; font-size: 0.9rem; padding: 8px 16px; color: var(--text); cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+    select { padding: 8px 12px; }
+    button:hover { border-color: var(--accent); }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+    .spacer { flex: 1; }
+
+    textarea {
+      width: 100%; min-height: 380px; resize: vertical; padding: 14px 16px; tab-size: 2;
+      font: 0.88rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); outline: none; white-space: pre; overflow: auto;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    textarea.invalid { border-color: var(--bad); }
+
+    .status { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 10px; padding: 10px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem; }
+    .status .badge { font-weight: 700; }
+    .status.ok .badge { color: var(--good); }
+    .status.err { background: var(--bad-soft); border-color: var(--bad); }
+    .status.err .badge { color: var(--bad); }
+    .status .stats { color: var(--muted); font-size: 0.85rem; }
+    .frame { width: 100%; margin: 6px 0 0; padding: 8px 12px; background: var(--surface); border-radius: 8px; overflow-x: auto;
+      font: 0.82rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+    .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: 0.9rem; border-radius: 0; }
+    .note { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    h2 { font-size: 1.2rem; margin: 30px 0 10px; }
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    details.faq summary { cursor: pointer; font-weight: 600; }
+    details.faq p { margin: 8px 0 0; color: var(--muted); }
+    ul { padding-left: 20px; } li { margin-bottom: 4px; }
+    code { background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>JSON Formatter &amp; Validator</h1>
+    <p class="lead">Paste your JSON to beautify, minify or check it. Errors show the exact line and column. Everything stays in your browser.</p>
+
+    <div class="bar">
+      <button type="button" id="format" class="primary">Format</button>
+      <button type="button" id="minify">Minify</button>
+      <select id="indent" aria-label="Indentation">
+        <option value="2">2 spaces</option>
+        <option value="4">4 spaces</option>
+        <option value="tab">Tab</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="sort"> Sort keys A–Z</label>
+      <span class="spacer"></span>
+      <button type="button" id="sample">Sample</button>
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="download">Download</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+
+    <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JSON input" placeholder='Paste JSON here, for example: {"name": "Ana", "age": 30}'></textarea>
+
+    <div class="status" id="status" aria-live="polite">
+      <span class="badge" id="badge">Waiting for JSON</span>
+      <span class="stats" id="stats"></span>
+      <button type="button" class="link" id="goto" hidden>Go to error</button>
+      <pre class="frame" id="frame" hidden></pre>
+    </div>
+    <p class="note" id="note" hidden></p>
+
+    <h2>How to use the JSON formatter</h2>
+    <ul>
+      <li>Paste your JSON, or click <b>Sample</b> to try an example. It is checked automatically as you type.</li>
+      <li>Click <b>Format</b> to make it readable, or <b>Minify</b> to make it as small as possible.</li>
+      <li>If there is a mistake, the message shows the line and column. Click <b>Go to error</b> to jump to it.</li>
+      <li>Click <b>Copy</b> or <b>Download</b> to use the result.</li>
+    </ul>
+
+    <h2>Common JSON mistakes</h2>
+    <ul>
+      <li>A trailing comma after the last item: <code>{"a": 1,}</code></li>
+      <li>Single quotes instead of double quotes: <code>{'a': 1}</code></li>
+      <li>Property names without quotes: <code>{a: 1}</code></li>
+      <li>Comments, which standard JSON does not allow.</li>
+      <li>A missing comma between items, or an unclosed bracket.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <details class="faq"><summary>How do I format JSON online?</summary>
+      <p>Paste your JSON into the box and click Format. The tool checks that it is valid and then re-indents it with 2 spaces, 4 spaces or tabs, as you choose.</p></details>
+    <details class="faq"><summary>What are the most common JSON errors?</summary>
+      <p>The most common mistakes are a trailing comma after the last item, single quotes instead of double quotes, unquoted property names, and missing commas or brackets. The validator shows the line and column of the first error.</p></details>
+    <details class="faq"><summary>What is the difference between formatting and minifying JSON?</summary>
+      <p>Formatting adds line breaks and indentation so people can read the data. Minifying removes all unnecessary whitespace to make the file smaller for sending over a network.</p></details>
+    <details class="faq"><summary>Is my JSON uploaded to a server?</summary>
+      <p>No. Everything runs in your browser, so API responses, tokens and private data never leave your device.</p></details>
+    <details class="faq"><summary>Will formatting change my data?</summary>
+      <p>No. Formatting and minifying only change whitespace, and numbers and strings are kept exactly as written. Only the optional Sort keys feature rewrites the data, and it may round numbers longer than 15 digits.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var text = $('text'), errIndex = -1, timer = null;
+
+      var SAMPLE = '{"name":"Ana Lee","age":30,"active":true,"skills":["design","code"],"address":{"city":"Casablanca","zip":null},"scores":[9.5,8,7.25]}';
+
+      function posToLineCol(src, pos) {
+        var before = src.slice(0, pos).split('\n');
+        return { line: before.length, col: before[before.length - 1].length + 1 };
+      }
+      function lineColToPos(src, line, col) {
+        var lines = src.split('\n'), pos = 0;
+        for (var i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+        return Math.min(src.length, pos + col - 1);
+      }
+
+      // Tiny strict JSON checker used only to find where the first error is.
+      function locateError(s) {
+        var i = 0, n = s.length;
+        function fail() { throw i; }
+        function ws() { while (i < n && (s[i] === ' ' || s[i] === '\n' || s[i] === '\r' || s[i] === '\t')) i++; }
+        function str() {
+          i++;
+          while (i < n) {
+            var c = s[i];
+            if (c === '"') { i++; return; }
+            if (c === '\\') {
+              i++;
+              if (s[i] === 'u') { if (!/^[0-9a-fA-F]{4}$/.test(s.substr(i + 1, 4))) fail(); i += 5; }
+              else if (i < n && '"\\/bfnrt'.indexOf(s[i]) >= 0) i++;
+              else fail();
+            } else if (c < ' ') fail();
+            else i++;
+          }
+          fail();
+        }
+        function value() {
+          ws();
+          var c = s[i];
+          if (c === '{') {
+            i++; ws(); if (s[i] === '}') { i++; return; }
+            for (;;) {
+              ws(); if (s[i] !== '"') fail(); str(); ws();
+              if (s[i] !== ':') fail(); i++; value(); ws();
+              if (s[i] === ',') { i++; continue; }
+              if (s[i] === '}') { i++; return; }
+              fail();
+            }
+          }
+          if (c === '[') {
+            i++; ws(); if (s[i] === ']') { i++; return; }
+            for (;;) {
+              value(); ws();
+              if (s[i] === ',') { i++; continue; }
+              if (s[i] === ']') { i++; return; }
+              fail();
+            }
+          }
+          if (c === '"') return str();
+          var lit = ['true', 'false', 'null'];
+          for (var k = 0; k < 3; k++) if (s.substr(i, lit[k].length) === lit[k]) { i += lit[k].length; return; }
+          var m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(s.slice(i, i + 400));
+          if (!m) fail();
+          i += m[0].length;
+        }
+        try { value(); ws(); return i < n ? i : -1; }
+        catch (e) { return typeof e === 'number' ? e : -1; }
+      }
+
+      function parseInfo(src) {
+        try { return { ok: true, value: JSON.parse(src) }; }
+        catch (e) {
+          var msg = String(e.message), pos = -1, line, col, m;
+          if ((m = msg.match(/line (\d+) column (\d+)/i))) { line = +m[1]; col = +m[2]; pos = lineColToPos(src, line, col); }
+          else if ((m = msg.match(/position (\d+)/i))) { pos = +m[1]; }
+          else if (/end of (JSON|data)|unexpected end/i.test(msg)) { pos = src.length; }
+          if (pos < 0) pos = locateError(src); // some browsers give no position, so find it ourselves
+          if (pos >= 0) { var lc = posToLineCol(src, pos); line = lc.line; col = lc.col; }
+          return { ok: false, message: msg.replace(/^JSON\.parse:\s*/, ''), pos: pos, line: line, col: col };
+        }
+      }
+
+      function stripBom(s) { return s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s; }
+
+      // Whitespace-only rewrite: strings and numbers are copied exactly as written.
+      // Only called with text that already passed JSON.parse.
+      function reformat(src, unit) {
+        var out = [], level = 0, i = 0, n = src.length, pretty = unit !== null;
+        function nl() { return pretty ? '\n' + new Array(level + 1).join(unit) : ''; }
+        while (i < n) {
+          var ch = src[i];
+          if (ch === '"') {
+            var j = i + 1;
+            while (j < n && src[j] !== '"') j += src[j] === '\\' ? 2 : 1;
+            out.push(src.slice(i, j + 1)); i = j + 1; continue;
+          }
+          if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t') { i++; continue; }
+          if (ch === '{' || ch === '[') {
+            var k = i + 1;
+            while (k < n && /\s/.test(src[k])) k++;
+            if (src[k] === (ch === '{' ? '}' : ']')) { out.push(ch + src[k]); i = k + 1; continue; }
+            level++; out.push(ch + nl()); i++; continue;
+          }
+          if (ch === '}' || ch === ']') { level--; out.push(nl() + ch); i++; continue; }
+          if (ch === ',') { out.push(',' + nl()); i++; continue; }
+          if (ch === ':') { out.push(pretty ? ': ' : ':'); i++; continue; }
+          out.push(ch); i++;
+        }
+        return out.join('');
+      }
+
+      function sortDeep(v) {
+        if (Array.isArray(v)) return v.map(sortDeep);
+        if (v && typeof v === 'object') {
+          var o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = sortDeep(v[k]); }); return o;
+        }
+        return v;
+      }
+
+      function stats(v) {
+        var keys = 0, maxDepth = 0;
+        (function walk(x, d) {
+          if (d > maxDepth) maxDepth = d;
+          if (Array.isArray(x)) x.forEach(function (y) { walk(y, d + 1); });
+          else if (x && typeof x === 'object') { Object.keys(x).forEach(function (k) { keys++; walk(x[k], d + 1); }); }
+        })(v, 1);
+        var type = Array.isArray(v) ? 'array (' + v.length + ' items)' : v === null ? 'null' : typeof v === 'object' ? 'object' : typeof v;
+        return { keys: keys, depth: maxDepth, type: type };
+      }
+
+      function fmtBytes(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB'; }
+
+      function setNote(msg) { $('note').hidden = !msg; $('note').textContent = msg || ''; }
+
+      function validate() {
+        var src = stripBom(text.value), box = $('status');
+        $('frame').hidden = true; $('goto').hidden = true; errIndex = -1;
+        if (!src.trim()) {
+          box.className = 'status'; text.classList.remove('invalid');
+          $('badge').textContent = 'Waiting for JSON'; $('stats').textContent = ''; return null;
+        }
+        var r = parseInfo(src);
+        if (r.ok) {
+          var s = stats(r.value);
+          box.className = 'status ok'; text.classList.remove('invalid');
+          $('badge').textContent = '✓ Valid JSON';
+          $('stats').textContent = s.type + ' · ' + s.keys + ' keys · depth ' + s.depth + ' · ' + fmtBytes(new Blob([src]).size);
+          return r;
+        }
+        box.className = 'status err'; text.classList.add('invalid');
+        $('badge').textContent = '✗ Invalid JSON';
+        $('stats').textContent = (r.line ? 'Line ' + r.line + ', column ' + r.col + ': ' : '') + r.message;
+        if (r.pos >= 0) {
+          errIndex = r.pos; $('goto').hidden = false;
+          var lines = src.split('\n'), ln = lines[r.line - 1] || '', start = Math.max(0, r.col - 40), seg = ln.slice(start, start + 80);
+          $('frame').textContent = seg + '\n' + new Array(r.col - start).join(' ') + '^';
+          $('frame').hidden = false;
+        }
+        return null;
+      }
+
+      function run(minify) {
+        var src = stripBom(text.value);
+        if (!src.trim()) return;
+        var r = parseInfo(src);
+        if (!r.ok) { validate(); return; }
+        setNote('');
+        var unit = minify ? null : ($('indent').value === 'tab' ? '\t' : new Array(+$('indent').value + 1).join(' '));
+        if ($('sort').checked) {
+          if (/[:\[,]\s*-?\d{16,}/.test(src)) setNote('Sort keys rewrites the data, so numbers longer than 15 digits may be rounded. Turn off Sort keys to keep them exactly.');
+          src = JSON.stringify(sortDeep(r.value));
+        }
+        text.value = reformat(src, unit);
+        validate();
+      }
+
+      function flash(btn, label) { var old = btn.textContent; btn.textContent = label; setTimeout(function () { btn.textContent = old; }, 1200); }
+
+      $('format').addEventListener('click', function () { run(false); });
+      $('minify').addEventListener('click', function () { run(true); });
+      $('sample').addEventListener('click', function () { text.value = SAMPLE; setNote(''); run(false); });
+      $('clear').addEventListener('click', function () { text.value = ''; setNote(''); validate(); text.focus(); });
+      $('goto').addEventListener('click', function () {
+        if (errIndex < 0) return;
+        text.focus(); text.setSelectionRange(errIndex, Math.min(text.value.length, errIndex + 1));
+        var lineH = parseFloat(getComputedStyle(text).lineHeight) || 20;
+        text.scrollTop = Math.max(0, (text.value.slice(0, errIndex).split('\n').length - 4) * lineH);
+      });
+      $('copy').addEventListener('click', function () {
+        var btn = $('copy'), t = text.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { flash(btn, 'Copied!'); }, fb);
+        else fb();
+        function fb() { text.select(); try { document.execCommand('copy'); flash(btn, 'Copied!'); } catch (e) {} }
+      });
+      $('download').addEventListener('click', function () {
+        if (!text.value.trim()) return;
+        var url = URL.createObjectURL(new Blob([text.value], { type: 'application/json' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'data.json';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      text.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(validate, 200); });
+      validate();
+    })();
+  </script>
+</body>
+</html>
