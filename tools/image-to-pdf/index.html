@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image to PDF Converter – JPG, PNG to PDF Free Online</title>
+  <meta name="description" content="Free image to PDF converter. Combine JPG, PNG and WebP images into one PDF, reorder pages, pick A4 or Letter size. Works in your browser, nothing is uploaded.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/image-to-pdf/">
+  <meta property="og:title" content="Image to PDF Converter – JPG, PNG to PDF Free Online">
+  <meta property="og:description" content="Combine images into one PDF in your browser. Reorder pages, choose page size and margins.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How do I convert multiple images into one PDF?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Add all your images, put them in the order you want using the arrow buttons, choose a page size and click Create PDF. Each image becomes one page of the same PDF file."}},
+      {"@type": "Question", "name": "Are my images uploaded anywhere?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. The PDF is created entirely in your browser. Your images never leave your device, so it is safe for IDs, contracts and private documents."}},
+      {"@type": "Question", "name": "Which image formats are supported?",
+       "acceptedAnswer": {"@type": "Answer", "text": "JPG, PNG, WebP, GIF and BMP images work. Transparent areas are filled with white because PDF pages from photos are opaque."}},
+      {"@type": "Question", "name": "How can I make the PDF file smaller?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Choose the Medium or Small quality option. Images are resized and compressed before being placed in the PDF, which can shrink large phone photos a lot."}},
+      {"@type": "Question", "name": "What does the Fit to image page size do?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Each page takes exactly the shape of its image, so there are no white bars. Choose A4 or Letter if you plan to print the document."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --good: #1e8e4e; --warn: #c0392b; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44; --good: #4cc27f; --warn: #ff7b6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+
+    .drop {
+      display: block; text-align: center; padding: 34px 16px; cursor: pointer;
+      background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop:hover, .drop.drag, .drop:focus-within { border-color: var(--accent); background: var(--accent-soft); }
+    .drop strong { display: block; font-size: 1.1rem; }
+    .drop span { color: var(--muted); font-size: 0.9rem; }
+    .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+    .settings {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;
+      margin: 16px 0; padding: 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    select { width: 100%; padding: 8px 10px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+    .summary { color: var(--muted); font-size: 0.92rem; }
+    button, .btn {
+      font: inherit; font-size: 0.9rem; padding: 8px 16px; color: var(--text); text-decoration: none;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; display: inline-block;
+    }
+    button:hover:not(:disabled), .btn:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary:hover:not(:disabled) { opacity: 0.9; }
+    [hidden] { display: none !important; }
+
+    .list { display: grid; gap: 10px; }
+    .item {
+      display: grid; grid-template-columns: 28px 64px 1fr auto; gap: 12px; align-items: center;
+      padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .num { color: var(--muted); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+    .thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--accent-soft); }
+    .info { min-width: 0; }
+    .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta { color: var(--muted); font-size: 0.86rem; }
+    .tools { display: flex; gap: 6px; }
+    .tools button { padding: 6px 11px; line-height: 1; }
+    @media (max-width: 520px) {
+      .item { grid-template-columns: 22px 52px 1fr; }
+      .tools { grid-column: 1 / -1; justify-content: flex-end; }
+      .thumb { width: 52px; height: 52px; }
+    }
+
+    .result { margin: 16px 0; padding: 16px; text-align: center; background: var(--accent-soft); border-radius: var(--radius); }
+    .result p { margin: 0 0 10px; }
+    .error { color: var(--warn); margin: 10px 0 0; }
+
+    h2 { font-size: 1.2rem; margin: 30px 0 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    ol { padding-left: 20px; } li { margin-bottom: 4px; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>Image to PDF Converter</h1>
+    <p class="lead">Combine JPG, PNG and WebP images into one PDF. Everything happens in your browser, so your images are never uploaded.</p>
+
+    <label class="drop" id="drop">
+      <strong>Click to choose images, or drop them here</strong>
+      <span>JPG, PNG, WebP, GIF, BMP · each image becomes one PDF page</span>
+      <input id="file" type="file" accept="image/*" multiple>
+    </label>
+
+    <section class="settings" aria-label="PDF settings">
+      <div class="field">
+        <label for="size">Page size</label>
+        <select id="size">
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+          <option value="fit">Fit to image</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="orient">Orientation</label>
+        <select id="orient">
+          <option value="auto">Auto (match image)</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="margin">Margin</label>
+        <select id="margin">
+          <option value="0">None</option>
+          <option value="20" selected>Small</option>
+          <option value="40">Large</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quality">Quality / file size</label>
+        <select id="quality">
+          <option value="high">High (large file)</option>
+          <option value="medium" selected>Medium (recommended)</option>
+          <option value="small">Small file</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="bar">
+      <div class="summary" id="summary" aria-live="polite">No images yet.</div>
+      <div>
+        <button id="create" class="primary" type="button" disabled>Create PDF</button>
+        <button id="clear" type="button" hidden>Clear</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="result" id="result" hidden>
+      <p id="resultText"></p>
+      <a class="btn primary" id="download" href="#" download="images.pdf">Download PDF</a>
+    </div>
+
+    <h2>How to convert images to PDF</h2>
+    <ol>
+      <li>Click the box above or drag your images into it.</li>
+      <li>Use the ↑ and ↓ buttons to put the pages in the right order, and ✕ to remove one.</li>
+      <li>Choose a page size, orientation and margin. "Fit to image" keeps each image's exact shape.</li>
+      <li>Click "Create PDF", then "Download PDF".</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <details><summary>How do I convert multiple images into one PDF?</summary>
+      <p>Add all your images, put them in the order you want using the arrow buttons, choose a page size and click Create PDF. Each image becomes one page of the same PDF file.</p></details>
+    <details><summary>Are my images uploaded anywhere?</summary>
+      <p>No. The PDF is created entirely in your browser. Your images never leave your device, so it is safe for IDs, contracts and private documents.</p></details>
+    <details><summary>Which image formats are supported?</summary>
+      <p>JPG, PNG, WebP, GIF and BMP images work. Transparent areas are filled with white because PDF pages from photos are opaque.</p></details>
+    <details><summary>How can I make the PDF file smaller?</summary>
+      <p>Choose the Medium or Small quality option. Images are resized and compressed before being placed in the PDF, which can shrink large phone photos a lot.</p></details>
+    <details><summary>What does the Fit to image page size do?</summary>
+      <p>Each page takes exactly the shape of its image, so there are no white bars. Choose A4 or Letter if you plan to print the document.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var items = [];
+      var pdfUrl = null;
+
+      var PAGE = { a4: [595.28, 841.89], letter: [612, 792] };
+      var QUALITY = { high: { q: 0.92, cap: 4000 }, medium: { q: 0.8, cap: 2000 }, small: { q: 0.6, cap: 1200 } };
+
+      function fmtSize(b) {
+        if (b < 1024) return b + ' B';
+        if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+        return (b / 1048576).toFixed(2) + ' MB';
+      }
+      function num(n) { return n.toFixed(2); }
+
+      function loadImage(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () { resolve({ img: img, url: url }); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(file.name + ': could not read this image')); };
+          img.src = url;
+        });
+      }
+      function toBlob(canvas, type, q) {
+        return new Promise(function (resolve) { canvas.toBlob(resolve, type, q); });
+      }
+
+      function showError(msg) {
+        var e = $('error');
+        e.hidden = !msg; e.textContent = msg || '';
+      }
+      function resetResult() {
+        $('result').hidden = true;
+        if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = null; }
+      }
+
+      function render() {
+        var list = $('list');
+        list.textContent = '';
+        items.forEach(function (it, i) {
+          var row = document.createElement('div'); row.className = 'item';
+          var n = document.createElement('div'); n.className = 'num'; n.textContent = i + 1;
+          var th = document.createElement('img'); th.className = 'thumb'; th.alt = ''; th.src = it.url;
+          var info = document.createElement('div'); info.className = 'info';
+          var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = it.file.name; nm.title = it.file.name;
+          var mt = document.createElement('div'); mt.className = 'meta';
+          mt.textContent = it.img.naturalWidth + '×' + it.img.naturalHeight + ' · ' + fmtSize(it.file.size);
+          info.appendChild(nm); info.appendChild(mt);
+          var tools = document.createElement('div'); tools.className = 'tools';
+          [['↑', 'Move up', -1], ['↓', 'Move down', 1], ['✕', 'Remove', 0]].forEach(function (d) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = d[0]; b.title = d[1]; b.setAttribute('aria-label', d[1] + ' ' + it.file.name);
+            if (d[2] === -1 && i === 0) b.disabled = true;
+            if (d[2] === 1 && i === items.length - 1) b.disabled = true;
+            b.addEventListener('click', function () { act(it, d[2]); });
+            tools.appendChild(b);
+          });
+          row.appendChild(n); row.appendChild(th); row.appendChild(info); row.appendChild(tools);
+          list.appendChild(row);
+        });
+        $('create').disabled = items.length === 0;
+        $('clear').hidden = items.length === 0;
+        $('summary').textContent = items.length
+          ? items.length + (items.length === 1 ? ' image' : ' images') + ' → ' + items.length + (items.length === 1 ? ' page' : ' pages')
+          : 'No images yet.';
+      }
+
+      function act(it, dir) {
+        var i = items.indexOf(it);
+        if (dir === 0) { URL.revokeObjectURL(it.url); items.splice(i, 1); }
+        else { var j = i + dir; var t = items[i]; items[i] = items[j]; items[j] = t; }
+        resetResult(); render();
+      }
+
+      async function addFiles(fileList) {
+        showError(''); resetResult();
+        var files = Array.prototype.filter.call(fileList, function (f) { return /^image\//.test(f.type); });
+        var failed = [];
+        for (var k = 0; k < files.length; k++) {
+          try {
+            var l = await loadImage(files[k]);
+            items.push({ file: files[k], img: l.img, url: l.url });
+          } catch (e) { failed.push(e.message); }
+        }
+        if (failed.length) showError(failed.join('. '));
+        render();
+      }
+
+      // ---- Minimal PDF writer: one JPEG image per page ----
+      var enc = new TextEncoder();
+      function PdfWriter() {
+        this.chunks = []; this.length = 0; this.offsets = [];
+      }
+      PdfWriter.prototype.push = function (bytes) {
+        if (typeof bytes === 'string') bytes = enc.encode(bytes);
+        this.chunks.push(bytes); this.length += bytes.length;
+      };
+      PdfWriter.prototype.object = function (id, dict, streamBytes) {
+        this.offsets[id] = this.length;
+        if (streamBytes) {
+          this.push(id + ' 0 obj\n<< ' + dict + ' /Length ' + streamBytes.length + ' >>\nstream\n');
+          this.push(streamBytes);
+          this.push('\nendstream\nendobj\n');
+        } else {
+          this.push(id + ' 0 obj\n<< ' + dict + ' >>\nendobj\n');
+        }
+      };
+
+      async function createPdf() {
+        showError(''); resetResult();
+        var btn = $('create'); btn.disabled = true; btn.textContent = 'Creating…';
+        try {
+          var size = $('size').value, orient = $('orient').value, margin = parseFloat($('margin').value);
+          var qual = QUALITY[$('quality').value];
+          var pw = new PdfWriter();
+          pw.push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])); // %PDF-1.4 + binary marker
+
+          var n = items.length, kids = [];
+          for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+          pw.object(1, '/Type /Catalog /Pages 2 0 R');
+          pw.object(2, '/Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n);
+
+          for (var k = 0; k < n; k++) {
+            var img = items[k].img;
+            var w = img.naturalWidth, h = img.naturalHeight;
+            var s = Math.min(1, qual.cap / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+            var canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var blob = await toBlob(canvas, 'image/jpeg', qual.q);
+            if (!blob) throw new Error('Could not process ' + items[k].file.name);
+            var bytes = new Uint8Array(await blob.arrayBuffer());
+
+            var pageW, pageH, boxW, boxH;
+            if (size === 'fit') {
+              boxW = w * 0.75; boxH = h * 0.75;
+              pageW = boxW + margin * 2; pageH = boxH + margin * 2;
+            } else {
+              var base = PAGE[size], landscape = orient === 'landscape' || (orient === 'auto' && w > h);
+              pageW = landscape ? base[1] : base[0]; pageH = landscape ? base[0] : base[1];
+              boxW = pageW - margin * 2; boxH = pageH - margin * 2;
+            }
+            var fit = Math.min(boxW / w, boxH / h);
+            var dw = w * fit, dh = h * fit;
+            var x = (pageW - dw) / 2, y = (pageH - dh) / 2;
+
+            var pid = 3 + k * 3, cid = pid + 1, iid = pid + 2;
+            pw.object(pid, '/Type /Page /Parent 2 0 R /MediaBox [0 0 ' + num(pageW) + ' ' + num(pageH) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R');
+            pw.object(cid, '', enc.encode('q ' + num(dw) + ' 0 0 ' + num(dh) + ' ' + num(x) + ' ' + num(y) + ' cm /Im0 Do Q'));
+            pw.object(iid, '/Type /XObject /Subtype /Image /Width ' + cw + ' /Height ' + ch + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', bytes);
+          }
+
+          var total = 3 + n * 3;
+          var xrefPos = pw.length;
+          var xref = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+          for (var id = 1; id < total; id++) xref += String(pw.offsets[id]).padStart(10, '0') + ' 00000 n \n';
+          pw.push(xref + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+          var pdf = new Blob(pw.chunks, { type: 'application/pdf' });
+          pdfUrl = URL.createObjectURL(pdf);
+          $('download').href = pdfUrl;
+          $('resultText').textContent = 'Your PDF is ready: ' + n + (n === 1 ? ' page' : ' pages') + ', ' + fmtSize(pdf.size) + '.';
+          $('result').hidden = false;
+          $('result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (e) {
+          showError(e.message || 'Something went wrong while creating the PDF.');
+        }
+        btn.textContent = 'Create PDF'; btn.disabled = items.length === 0;
+      }
+
+      $('file').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+      var drop = $('drop');
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('drag'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('drag'); });
+      });
+      drop.addEventListener('drop', function (e) { addFiles(e.dataTransfer.files); });
+      ['size', 'orient', 'margin', 'quality'].forEach(function (id) { $(id).addEventListener('change', resetResult); });
+      $('create').addEventListener('click', createPdf);
+      $('clear').addEventListener('click', function () {
+        items.forEach(function (i) { URL.revokeObjectURL(i.url); });
+        items = []; showError(''); resetResult(); render();
+      });
+    })();
+  </script>
+</body>
+</html>
