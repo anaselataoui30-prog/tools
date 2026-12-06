@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Percentage Calculator – Percent of, Increase, Decrease & Change</title>
+  <meta name="description" content="Free percentage calculator. Find X% of a number, what percent one number is of another, percentage increase or decrease, discounts and price changes. Instant results with steps.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/percentage-calculator/">
+  <meta property="og:title" content="Percentage Calculator – Percent of, Increase, Decrease & Change">
+  <meta property="og:description" content="Find percentages, percentage change, discounts and increases instantly, with the formula shown.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How do I calculate a percentage of a number?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Multiply the number by the percentage and divide by 100. For example, 15% of 200 is 200 × 15 ÷ 100 = 30."}},
+      {"@type": "Question", "name": "How do I calculate percentage increase or decrease?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Subtract the old value from the new value, divide by the old value, then multiply by 100. From 50 to 65 the change is (65 − 50) ÷ 50 × 100 = 30% increase."}},
+      {"@type": "Question", "name": "How do I work out a discount?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Use the 'Increase or decrease a number by a percentage' calculator. For a 20% discount on 80, the discount is 16 and the final price is 64."}},
+      {"@type": "Question", "name": "How do I find what percent one number is of another?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Divide the part by the whole and multiply by 100. For example, 45 out of 60 is 45 ÷ 60 × 100 = 75%."}},
+      {"@type": "Question", "name": "Why is a percentage increase followed by the same decrease not back to the start?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Because the second percentage applies to a different number. Raising 100 by 50% gives 150, but lowering 150 by 50% gives 75, not 100."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --up: #1e8e4e; --down: #c0392b; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44; --up: #4cc27f; --down: #ff7b6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .line span { color: var(--muted); }
+    input { width: 120px; max-width: 100%; padding: 9px 11px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .res { margin-top: 12px; padding: 10px 14px; background: var(--accent-soft); border-radius: 10px; min-height: 44px; }
+    .res b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .res .how { display: block; margin-top: 2px; color: var(--muted); font-size: 0.85rem; }
+    .res .empty { color: var(--muted); font-size: 0.92rem; }
+    .up { color: var(--up); } .down { color: var(--down); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+
+    h2.sec { font-size: 1.2rem; margin: 30px 0 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; }
+    tr:last-child td { border-bottom: 0; }
+    .tw { overflow-x: auto; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>Percentage Calculator</h1>
+    <p class="lead">Five quick calculators in one page. Type your numbers and the answer appears instantly, with the formula.</p>
+
+    <section class="card" data-mode="a">
+      <h2>What is X% of Y?</h2>
+      <div class="line"><span>What is</span><input inputmode="decimal" data-i="0" placeholder="15" aria-label="Percent"><span>% of</span><input inputmode="decimal" data-i="1" placeholder="200" aria-label="Number"><span>?</span></div>
+      <div class="res" aria-live="polite"></div>
+    </section>
+
+    <section class="card" data-mode="b">
+      <h2>X is what percent of Y?</h2>
+      <div class="line"><input inputmode="decimal" data-i="0" placeholder="45" aria-label="Part"><span>is what % of</span><input inputmode="decimal" data-i="1" placeholder="60" aria-label="Whole"><span>?</span></div>
+      <div class="res" aria-live="polite"></div>
+    </section>
+
+    <section class="card" data-mode="c">
+      <h2>Percentage change from X to Y</h2>
+      <div class="line"><span>From</span><input inputmode="decimal" data-i="0" placeholder="50" aria-label="Old value"><span>to</span><input inputmode="decimal" data-i="1" placeholder="65" aria-label="New value"></div>
+      <div class="res" aria-live="polite"></div>
+    </section>
+
+    <section class="card" data-mode="d">
+      <h2>Increase or decrease a number by a percentage</h2>
+      <div class="line"><input inputmode="decimal" data-i="0" placeholder="20" aria-label="Percent"><span>% of</span><input inputmode="decimal" data-i="1" placeholder="80" aria-label="Number"><span>(discount, VAT, tip, raise…)</span></div>
+      <div class="res" aria-live="polite"></div>
+    </section>
+
+    <section class="card" data-mode="e">
+      <h2>X is P% of what number?</h2>
+      <div class="line"><input inputmode="decimal" data-i="0" placeholder="30" aria-label="Value"><span>is</span><input inputmode="decimal" data-i="1" placeholder="15" aria-label="Percent"><span>% of what?</span></div>
+      <div class="res" aria-live="polite"></div>
+    </section>
+
+    <h2 class="sec">Common percentage formulas</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Question</th><th>Formula</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>X% of Y</td><td>Y × X ÷ 100</td><td>15% of 200 = 30</td></tr>
+        <tr><td>X is what % of Y</td><td>X ÷ Y × 100</td><td>45 of 60 = 75%</td></tr>
+        <tr><td>Percentage change</td><td>(New − Old) ÷ Old × 100</td><td>50 → 65 = +30%</td></tr>
+        <tr><td>Increase by X%</td><td>Y × (1 + X ÷ 100)</td><td>80 + 20% = 96</td></tr>
+        <tr><td>Decrease by X%</td><td>Y × (1 − X ÷ 100)</td><td>80 − 20% = 64</td></tr>
+        <tr><td>Find the total</td><td>Part ÷ (P ÷ 100)</td><td>30 is 15% of 200</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 class="sec">Frequently asked questions</h2>
+    <details><summary>How do I calculate a percentage of a number?</summary>
+      <p>Multiply the number by the percentage and divide by 100. For example, 15% of 200 is 200 × 15 ÷ 100 = 30.</p></details>
+    <details><summary>How do I calculate percentage increase or decrease?</summary>
+      <p>Subtract the old value from the new value, divide by the old value, then multiply by 100. From 50 to 65 the change is (65 − 50) ÷ 50 × 100 = 30% increase.</p></details>
+    <details><summary>How do I work out a discount?</summary>
+      <p>Use the "Increase or decrease a number by a percentage" calculator. For a 20% discount on 80, the discount is 16 and the final price is 64.</p></details>
+    <details><summary>How do I find what percent one number is of another?</summary>
+      <p>Divide the part by the whole and multiply by 100. For example, 45 out of 60 is 45 ÷ 60 × 100 = 75%.</p></details>
+    <details><summary>Why is a percentage increase followed by the same decrease not back to the start?</summary>
+      <p>Because the second percentage applies to a different number. Raising 100 by 50% gives 150, but lowering 150 by 50% gives 75, not 100.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Accepts "1,5", "1.5", "1 000" and similar; returns NaN when empty or invalid.
+      function parse(s) {
+        s = String(s).replace(/\s/g, '').replace(',', '.');
+        return s === '' ? NaN : Number(s);
+      }
+      function fmt(n) {
+        if (!isFinite(n)) return '—';
+        return parseFloat(n.toPrecision(12)).toLocaleString('en-US', { maximumFractionDigits: 8 });
+      }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      function result(main, how, cls) {
+        var frag = document.createDocumentFragment();
+        var b = el('b', cls || '', main); frag.appendChild(b);
+        if (how) frag.appendChild(el('span', 'how', how));
+        return frag;
+      }
+      var MODES = {
+        a: function (x, y) {
+          return result(fmt(x * y / 100), fmt(y) + ' × ' + fmt(x) + ' ÷ 100');
+        },
+        b: function (x, y) {
+          if (y === 0) return 'Cannot divide by zero.';
+          return result(fmt(x / y * 100) + '%', fmt(x) + ' ÷ ' + fmt(y) + ' × 100');
+        },
+        c: function (x, y) {
+          if (x === 0) return 'Change from 0 cannot be expressed as a percentage.';
+          var ch = (y - x) / Math.abs(x) * 100;
+          var cls = ch > 0 ? 'up' : ch < 0 ? 'down' : '';
+          var word = ch > 0 ? 'increase' : ch < 0 ? 'decrease' : 'no change';
+          return result((ch > 0 ? '+' : '') + fmt(ch) + '% ' + word, '(' + fmt(y) + ' − ' + fmt(x) + ') ÷ ' + fmt(Math.abs(x)) + ' × 100', cls);
+        },
+        d: function (p, n) {
+          var amt = n * p / 100, frag = document.createDocumentFragment();
+          var up = el('div'); up.appendChild(document.createTextNode('Increase: ')); up.appendChild(el('b', 'up', fmt(n + amt)));
+          var dn = el('div'); dn.appendChild(document.createTextNode('Decrease: ')); dn.appendChild(el('b', 'down', fmt(n - amt)));
+          frag.appendChild(up); frag.appendChild(dn);
+          frag.appendChild(el('span', 'how', fmt(p) + '% of ' + fmt(n) + ' = ' + fmt(amt)));
+          return frag;
+        },
+        e: function (v, p) {
+          if (p === 0) return 'Percent cannot be zero.';
+          return result(fmt(v * 100 / p), fmt(v) + ' ÷ (' + fmt(p) + ' ÷ 100)');
+        }
+      };
+
+      Array.prototype.forEach.call(document.querySelectorAll('.card[data-mode]'), function (card) {
+        var fn = MODES[card.dataset.mode], inputs = card.querySelectorAll('input'), res = card.querySelector('.res');
+        function run() {
+          var a = parse(inputs[0].value), b = parse(inputs[1].value);
+          res.textContent = '';
+          if (isNaN(a) || isNaN(b)) {
+            res.appendChild(el('span', 'empty', (inputs[0].value || inputs[1].value) && (isNaN(a) && inputs[0].value || isNaN(b) && inputs[1].value) ? 'Enter valid numbers.' : 'Enter both numbers to see the answer.'));
+            return;
+          }
+          var out = fn(a, b);
+          if (typeof out === 'string') res.appendChild(el('span', 'empty', out)); else res.appendChild(out);
+        }
+        inputs[0].addEventListener('input', run); inputs[1].addEventListener('input', run);
+        run();
+      });
+    })();
+  </script>
+</body>
+</html>
