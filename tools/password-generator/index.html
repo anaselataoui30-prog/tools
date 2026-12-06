@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Generator – Strong Random Passwords, Free & Private</title>
+  <meta name="description" content="Free strong password generator. Create secure random passwords with custom length, symbols and numbers. Made in your browser, never sent or stored anywhere.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/password-generator/">
+  <meta property="og:title" content="Password Generator – Strong Random Passwords, Free & Private">
+  <meta property="og:description" content="Create strong random passwords in your browser. Nothing is sent or stored.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Is this password generator safe to use?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Yes. Passwords are created in your browser using your device's secure random number generator. They are never sent to a server, stored or logged."}},
+      {"@type": "Question", "name": "How long should a strong password be?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Use at least 14 characters for normal accounts and 20 or more for important ones such as email, banking and password managers. Length matters more than complexity."}},
+      {"@type": "Question", "name": "Should I use symbols in my password?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Symbols make a password harder to guess, but a longer password helps even more. If a website rejects symbols, turn them off and increase the length instead."}},
+      {"@type": "Question", "name": "Why exclude similar-looking characters?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Characters like O and 0, or l and 1, are easy to confuse when you read or type a password by hand. Excluding them is useful for passwords you must type manually."}},
+      {"@type": "Question", "name": "Should I reuse a strong password on several sites?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. Use a different password for every account, because if one site is breached, attackers try the same password elsewhere. A password manager helps you store them."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --weak: #c0392b; --ok: #d98e04; --strong: #1e8e4e; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44;
+        --weak: #ff7b6b; --ok: #f0b429; --strong: #4cc27f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+
+    .out { display: flex; gap: 10px; align-items: center; }
+    .pw { flex: 1; min-width: 0; padding: 14px 16px; font: 1.25rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; word-break: break-all; min-height: 56px; }
+    button { font: inherit; font-size: 0.92rem; padding: 10px 18px; color: var(--text); cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
+    button:hover { border-color: var(--accent); }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .meter { height: 8px; margin-top: 14px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+    .meter i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 0.2s, background 0.2s; }
+    .strength { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .strength b { color: var(--text); }
+
+    .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .opt label { font-size: 0.95rem; }
+    .opt output { font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+    select { padding: 8px 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+    .more { display: grid; gap: 8px; margin-top: 12px; }
+    .more .row { display: flex; gap: 8px; align-items: center; }
+    .more .row .pw { font-size: 0.95rem; padding: 8px 12px; min-height: 0; }
+    .more button { padding: 6px 14px; }
+    @media (max-width: 480px) { .out { flex-wrap: wrap; } .out button { flex: 1; } }
+
+    h2 { font-size: 1.2rem; margin: 30px 0 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    ul { padding-left: 20px; } li { margin-bottom: 4px; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>Password Generator</h1>
+    <p class="lead">Create strong, random passwords instantly. They are made in your browser and never sent or stored anywhere.</p>
+
+    <section class="panel">
+      <div class="out">
+        <div class="pw" id="pw" aria-live="polite">…</div>
+        <button type="button" id="copy" class="primary">Copy</button>
+        <button type="button" id="again" aria-label="Generate a new password">↻ New</button>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+      <p class="strength" id="strength"></p>
+    </section>
+
+    <section class="panel">
+      <div class="opt"><label for="len">Length</label><output id="lenOut" for="len">16</output></div>
+      <input type="range" id="len" min="6" max="64" value="16" aria-label="Password length">
+      <div class="checks" style="margin-top:16px">
+        <label><input type="checkbox" id="lower" checked> Lowercase (a–z)</label>
+        <label><input type="checkbox" id="upper" checked> Uppercase (A–Z)</label>
+        <label><input type="checkbox" id="digits" checked> Numbers (0–9)</label>
+        <label><input type="checkbox" id="symbols" checked> Symbols (!@#$…)</label>
+        <label><input type="checkbox" id="ambig"> Exclude look-alikes (O 0 l 1 I)</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="opt" style="margin-bottom:0">
+        <label for="count">Generate several at once</label>
+        <select id="count"><option value="1">Just one</option><option value="5">5 passwords</option><option value="10">10 passwords</option></select>
+      </div>
+      <div class="more" id="more"></div>
+    </section>
+
+    <h2>Tips for strong passwords</h2>
+    <ul>
+      <li>Use at least 14 characters, and 20 or more for email, banking and your password manager.</li>
+      <li>Use a different password for every account.</li>
+      <li>Store them in a password manager instead of remembering or reusing them.</li>
+      <li>Turn on two-factor authentication wherever you can.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <details><summary>Is this password generator safe to use?</summary>
+      <p>Yes. Passwords are created in your browser using your device's secure random number generator. They are never sent to a server, stored or logged.</p></details>
+    <details><summary>How long should a strong password be?</summary>
+      <p>Use at least 14 characters for normal accounts and 20 or more for important ones such as email, banking and password managers. Length matters more than complexity.</p></details>
+    <details><summary>Should I use symbols in my password?</summary>
+      <p>Symbols make a password harder to guess, but a longer password helps even more. If a website rejects symbols, turn them off and increase the length instead.</p></details>
+    <details><summary>Why exclude similar-looking characters?</summary>
+      <p>Characters like O and 0, or l and 1, are easy to confuse when you read or type a password by hand. Excluding them is useful for passwords you must type manually.</p></details>
+    <details><summary>Should I reuse a strong password on several sites?</summary>
+      <p>No. Use a different password for every account, because if one site is breached, attackers try the same password elsewhere. A password manager helps you store them.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var SETS = {
+        lower: 'abcdefghijklmnopqrstuvwxyz',
+        upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        digits: '0123456789',
+        symbols: '!@#$%^&*()-_=+[]{};:,.?/~'
+      };
+      var AMBIG = /[O0lI1|]/g;
+      var ids = ['lower', 'upper', 'digits', 'symbols'];
+
+      // Uniform random integer in [0, max) using the secure RNG (rejection sampling avoids bias).
+      function randInt(max) {
+        var buf = new Uint32Array(1), limit = Math.floor(0x100000000 / max) * max;
+        do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+        return buf[0] % max;
+      }
+
+      function activeSets() {
+        var ex = $('ambig').checked;
+        return ids.filter(function (id) { return $(id).checked; }).map(function (id) {
+          return ex ? SETS[id].replace(AMBIG, '') : SETS[id];
+        });
+      }
+
+      function make(len, sets) {
+        var all = sets.join(''), out = [], i;
+        // Guarantee at least one character from every selected set (when the length allows it).
+        for (i = 0; i < sets.length && out.length < len; i++) out.push(sets[i][randInt(sets[i].length)]);
+        while (out.length < len) out.push(all[randInt(all.length)]);
+        for (i = out.length - 1; i > 0; i--) { // Fisher-Yates shuffle
+          var j = randInt(i + 1), t = out[i]; out[i] = out[j]; out[j] = t;
+        }
+        return out.join('');
+      }
+
+      function showStrength(len, poolSize) {
+        var bits = len * Math.log2(poolSize), label, color, pct;
+        if (bits < 40) { label = 'Weak'; color = 'var(--weak)'; }
+        else if (bits < 60) { label = 'Fair'; color = 'var(--ok)'; }
+        else if (bits < 90) { label = 'Strong'; color = 'var(--strong)'; }
+        else { label = 'Very strong'; color = 'var(--strong)'; }
+        pct = Math.max(6, Math.min(100, (bits / 128) * 100));
+        $('bar').style.width = pct + '%'; $('bar').style.background = color;
+        $('strength').innerHTML = '';
+        var b = document.createElement('b'); b.textContent = label;
+        $('strength').appendChild(b);
+        $('strength').appendChild(document.createTextNode(' · about ' + Math.round(bits) + ' bits of randomness'));
+      }
+
+      function copyText(text, btn, label) {
+        function done() { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = label; }, 1200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+          ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove();
+        }
+      }
+
+      function generate() {
+        var sets = activeSets();
+        if (!sets.length) { $('lower').checked = true; sets = activeSets(); } // never allow an empty pool
+        var len = parseInt($('len').value, 10);
+        $('lenOut').textContent = len;
+        $('pw').textContent = make(len, sets);
+        showStrength(len, sets.join('').length);
+
+        var n = parseInt($('count').value, 10), more = $('more');
+        more.textContent = '';
+        for (var i = 1; i < n; i++) {
+          (function (pwd) {
+            var row = document.createElement('div'); row.className = 'row';
+            var box = document.createElement('div'); box.className = 'pw'; box.textContent = pwd;
+            var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+            btn.addEventListener('click', function () { copyText(pwd, btn, 'Copy'); });
+            row.appendChild(box); row.appendChild(btn); more.appendChild(row);
+          })(make(len, sets));
+        }
+      }
+
+      $('copy').addEventListener('click', function () { copyText($('pw').textContent, $('copy'), 'Copy'); });
+      $('again').addEventListener('click', generate);
+      ['len', 'lower', 'upper', 'digits', 'symbols', 'ambig', 'count'].forEach(function (id) {
+        $(id).addEventListener('input', generate); $(id).addEventListener('change', generate);
+      });
+      generate();
+    })();
+  </script>
+</body>
+</html>
