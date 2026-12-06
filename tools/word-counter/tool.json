@@ -1,5 +1,6 @@
 {
-  "name": "Word Counter",
-  "description": "Count words and characters instantly.",
-  "category": "Text"
+  "name": "Word Counter & Character Counter",
+  "description": "Count words, characters, sentences and paragraphs instantly. Check reading time and social media limits.",
+  "category": "Text",
+  "keywords": ["word count", "character count", "letter counter", "reading time", "essay"]
 }

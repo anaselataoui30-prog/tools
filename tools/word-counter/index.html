@@ -1,1 +1,238 @@
-<html><head><title>x</title><meta name="description" content="Count words &amp; characters"></head></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Counter & Character Counter – Free Online Tool</title>
+  <meta name="description" content="Free online word counter and character counter. Count words, characters, sentences and paragraphs instantly, and check reading time and social media limits. No signup.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/word-counter/">
+  <meta property="og:title" content="Word Counter & Character Counter – Free Online Tool">
+  <meta property="og:description" content="Count words, characters, sentences and paragraphs instantly. Check reading time and social media limits.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How does the word counter count words?",
+       "acceptedAnswer": {"@type": "Answer", "text": "It treats any group of characters separated by spaces, tabs or line breaks as one word. Hyphenated words like well-known count as one word."}},
+      {"@type": "Question", "name": "Do spaces count as characters?",
+       "acceptedAnswer": {"@type": "Answer", "text": "The main character count includes spaces, because that is what most limits (X/Twitter, Instagram, SMS) use. A separate count shows characters without spaces."}},
+      {"@type": "Question", "name": "How is reading time calculated?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Reading time assumes about 238 words per minute, the average silent reading speed for adults. Speaking time assumes about 150 words per minute."}},
+      {"@type": "Question", "name": "Is my text saved or sent anywhere?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. Everything is counted in your browser. Your text never leaves your device."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --warn: #c0392b; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44; --warn: #ff7b6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .stat b { display: block; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: 0.82rem; }
+
+    textarea {
+      width: 100%; min-height: 260px; resize: vertical; padding: 16px;
+      font: inherit; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); outline: none;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .actions { display: flex; gap: 8px; margin: 10px 0 22px; flex-wrap: wrap; }
+    button { font: inherit; font-size: 0.9rem; padding: 8px 16px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+
+    h2 { font-size: 1.2rem; margin: 28px 0 10px; }
+    .limits { display: grid; gap: 8px; }
+    .limit { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+    .limit .row { display: flex; justify-content: space-between; font-size: 0.92rem; gap: 8px; }
+    .limit .row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar { height: 6px; margin-top: 8px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.15s; }
+    .limit.over .bar i { background: var(--warn); }
+    .limit.over .row em { color: var(--warn); }
+
+    .keywords { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kw { padding: 4px 12px; font-size: 0.88rem; background: var(--accent-soft); color: var(--accent); border-radius: 999px; }
+    .kw small { opacity: 0.8; margin-left: 4px; }
+    .hint { color: var(--muted); font-size: 0.9rem; }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    ol { padding-left: 20px; } li { margin-bottom: 4px; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>Word Counter &amp; Character Counter</h1>
+    <p class="lead">Type or paste your text to count words, characters, sentences and paragraphs instantly.</p>
+
+    <section class="stats" aria-live="polite">
+      <div class="stat"><b id="words">0</b><span>Words</span></div>
+      <div class="stat"><b id="chars">0</b><span>Characters</span></div>
+      <div class="stat"><b id="charsNoSpace">0</b><span>No spaces</span></div>
+      <div class="stat"><b id="sentences">0</b><span>Sentences</span></div>
+      <div class="stat"><b id="paragraphs">0</b><span>Paragraphs</span></div>
+      <div class="stat"><b id="reading">0 sec</b><span>Reading time</span></div>
+      <div class="stat"><b id="speaking">0 sec</b><span>Speaking time</span></div>
+    </section>
+
+    <textarea id="text" placeholder="Start typing or paste your text here…" aria-label="Your text" spellcheck="true" autofocus></textarea>
+    <div class="actions">
+      <button id="copy" type="button">Copy text</button>
+      <button id="clear" type="button">Clear</button>
+    </div>
+
+    <h2>Social media &amp; SEO limits</h2>
+    <div class="limits" id="limits"></div>
+
+    <h2>Most used words</h2>
+    <div class="keywords" id="keywords"><span class="hint">Start typing to see your most repeated words.</span></div>
+
+    <h2>How to use the word counter</h2>
+    <ol>
+      <li>Type or paste your text into the box above.</li>
+      <li>Your word, character, sentence and paragraph counts update as you type.</li>
+      <li>Check the limit bars to see if your text fits a tweet, an Instagram caption or a Google title or description.</li>
+      <li>Use "Most used words" to spot words you repeat too often.</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <details><summary>How does the word counter count words?</summary>
+      <p>It treats any group of characters separated by spaces, tabs or line breaks as one word. Hyphenated words like "well-known" count as one word.</p></details>
+    <details><summary>Do spaces count as characters?</summary>
+      <p>The main character count includes spaces, because that is what most limits (X/Twitter, Instagram, SMS) use. A separate count shows characters without spaces.</p></details>
+    <details><summary>How is reading time calculated?</summary>
+      <p>Reading time assumes about 238 words per minute, the average silent reading speed for adults. Speaking time assumes about 150 words per minute.</p></details>
+    <details><summary>Is my text saved or sent anywhere?</summary>
+      <p>No. Everything is counted in your browser. Your text never leaves your device.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var text = $('text');
+
+      var LIMITS = [
+        { name: 'X (Twitter) post', max: 280 },
+        { name: 'Instagram caption', max: 2200 },
+        { name: 'Google title (SEO)', max: 60 },
+        { name: 'Meta description (SEO)', max: 160 },
+        { name: 'SMS (single message)', max: 160 },
+        { name: 'LinkedIn post', max: 3000 }
+      ];
+      var STOP = new Set('the a an and or but of to in on at for with is are was were be been it this that as by from i you he she we they not no so if then than too very can will just do does did have has had my your our their its'.split(' '));
+
+      var limitsEl = $('limits');
+      LIMITS.forEach(function (l, i) {
+        var d = document.createElement('div');
+        d.className = 'limit'; d.id = 'limit' + i;
+        d.innerHTML = '<div class="row"><span>' + l.name + '</span><em></em></div><div class="bar"><i></i></div>';
+        limitsEl.appendChild(d);
+      });
+
+      function fmtTime(minutes) {
+        var sec = Math.round(minutes * 60);
+        if (sec < 60) return sec + ' sec';
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ' min' + (s ? ' ' + s + ' s' : '');
+      }
+
+      function update() {
+        var t = text.value;
+        var wordList = t.match(/\S+/g) || [];
+        var words = wordList.length;
+        var chars = Array.from(t).length;
+        var noSpace = Array.from(t.replace(/\s/g, '')).length;
+        var sentences = (t.match(/[^.!?…]+[.!?…]+(\s|$)|[^.!?…]+$/g) || []).filter(function (s) { return /\w/.test(s); }).length;
+        var paragraphs = t.split(/\n\s*\n/).filter(function (p) { return p.trim(); }).length;
+
+        $('words').textContent = words.toLocaleString();
+        $('chars').textContent = chars.toLocaleString();
+        $('charsNoSpace').textContent = noSpace.toLocaleString();
+        $('sentences').textContent = sentences.toLocaleString();
+        $('paragraphs').textContent = paragraphs.toLocaleString();
+        $('reading').textContent = fmtTime(words / 238);
+        $('speaking').textContent = fmtTime(words / 150);
+
+        LIMITS.forEach(function (l, i) {
+          var el = $('limit' + i);
+          var left = l.max - chars;
+          el.classList.toggle('over', left < 0);
+          el.querySelector('em').textContent = left >= 0
+            ? chars + ' / ' + l.max + ' (' + left + ' left)'
+            : chars + ' / ' + l.max + ' (' + (-left) + ' over)';
+          el.querySelector('i').style.width = Math.min(100, (chars / l.max) * 100) + '%';
+        });
+
+        var counts = {};
+        wordList.forEach(function (w) {
+          var k = w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+          if (k.length < 3 || STOP.has(k)) return;
+          counts[k] = (counts[k] || 0) + 1;
+        });
+        var top = Object.keys(counts).filter(function (k) { return counts[k] > 1; })
+          .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); }).slice(0, 8);
+        var kwEl = $('keywords');
+        kwEl.textContent = '';
+        if (!top.length) {
+          var h = document.createElement('span');
+          h.className = 'hint';
+          h.textContent = 'Repeated words will show up here as you type.';
+          kwEl.appendChild(h);
+        } else {
+          top.forEach(function (k) {
+            var s = document.createElement('span');
+            s.className = 'kw';
+            s.textContent = k;
+            var sm = document.createElement('small');
+            sm.textContent = '×' + counts[k];
+            s.appendChild(sm);
+            kwEl.appendChild(s);
+          });
+        }
+      }
+
+      text.addEventListener('input', update);
+      $('clear').addEventListener('click', function () { text.value = ''; update(); text.focus(); });
+      $('copy').addEventListener('click', function () {
+        var btn = $('copy');
+        function done() { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = 'Copy text'; }, 1200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text.value).then(done, function () { text.select(); document.execCommand('copy'); done(); });
+        } else { text.select(); document.execCommand('copy'); done(); }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
