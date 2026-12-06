@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Colophon — Typesetting Studio · JSON → DOCX / PDF / KDP</title>
+<title>Book Typesetting Studio – JSON to DOCX, PDF & KDP Book Formatter</title>
+<meta name="description" content="Free book formatter: turn a JSON manuscript into a typeset book and export DOCX, print-ready PDF or a KDP bundle with cover template. Runs in your browser.">
+<link rel="canonical" href="https://toolsforyou.pages.dev/tools/book-typesetting-studio/">
+<meta property="og:title" content="Book Typesetting Studio – JSON to DOCX, PDF & KDP Book Formatter">
+<meta property="og:description" content="Turn a JSON manuscript into a typeset book and export DOCX, PDF or a KDP bundle. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolsforyou.pages.dev/tools/book-typesetting-studio/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use this to format a book for Amazon KDP?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The KDP export is a zip with your interior PDF at the chosen trim size, an editable DOCX, a cover template with the correct spine width and bleed, metadata and keyword files, and a preflight checklist with upload steps. Always check the result in KDP's Print Previewer before you publish."}}, {"@type": "Question", "name": "What format does my manuscript need to be in?", "acceptedAnswer": {"@type": "Answer", "text": "A JSON file with three parts: book_metadata (title, subtitle, author, blurb, tropes, setting), characters, and chapters. Each chapter has a number, a title, a point-of-view name and its text. Click Sample in the tool to see a complete example, or use Save JSON to download the current manuscript."}}, {"@type": "Question", "name": "Which export should I choose: DOCX, PDF or KDP?", "acceptedAnswer": {"@type": "Answer", "text": "Use PDF for printing, DOCX if you want to keep editing in Word (Word repaginates when it opens the file), and KDP when you are ready to publish a paperback and want everything in one bundle."}}, {"@type": "Question", "name": "Is my manuscript uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Typesetting and export happen in your browser. Your manuscript and design settings are kept in this browser only, so clearing site data removes them. Use Save JSON to keep your own copy. Typefaces are loaded from a font network, so you need an internet connection."}}, {"@type": "Question", "name": "Which book sizes are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Ten trim sizes from 5 × 8 in to 8.5 × 11 in, including 5.5 × 8.5 in trade and 6 × 9 in standard novel, on white or cream paper. The spine width is calculated from the page count and paper."}}]}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
@@ -282,6 +289,16 @@ select:focus,input:focus,textarea:focus{border-color:var(--russet2);box-shadow:0
   .gutter{width:14px}
 }
 </style>
+<style>
+.about h3{font:700 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:14px 0 6px}
+.about h3:first-child{margin-top:0}
+.about p,.about li{font-size:12.5px;line-height:1.65;color:var(--text)}
+.about ol,.about ul{padding-left:24px;display:flex;flex-direction:column;gap:3px}
+.about pre{font:11px/1.5 var(--mono);background:var(--ink2);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;overflow:auto;color:var(--text);white-space:pre}
+.about details{border:1px solid var(--line2);border-radius:8px;padding:8px 11px;margin-bottom:6px;background:rgba(0,0,0,.18)}
+.about summary{cursor:pointer;font-weight:600;font-size:12.5px}
+.about details p{margin-top:6px;color:var(--muted)}
+</style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
@@ -364,6 +381,13 @@ select:focus,input:focus,textarea:focus{border-color:var(--russet2);box-shadow:0
       <h3>Cast <em>reference</em></h3>
       <div class="body"><div id="castList" class="checks"></div></div>
     </div>
+    <div class="grp">
+      <h3>About <em>this tool</em></h3>
+      <div class="body">
+        <div class="hint">Typeset a JSON manuscript and export DOCX, PDF or a KDP bundle.</div>
+        <button class="btn sm" id="aboutBtn">How it works &amp; FAQ</button>
+      </div>
+    </div>
   </div></aside>
 
   <!-- CENTER -->
@@ -406,6 +430,50 @@ select:focus,input:focus,textarea:focus{border-color:var(--russet2);box-shadow:0
   <aside class="rail" id="railR"><div class="rail-in enter" style="animation-delay:.12s" id="controls"></div></aside>
 </main>
 
+<div id="aboutContent" class="about" hidden>
+<h3>What it does</h3>
+<p>Book Typesetting Studio turns a manuscript saved as JSON into a properly typeset book. Preview the pages as spreads, choose a trim size, typeface and margins, check the cover and spine, then export a Word file, a print-ready PDF or a complete KDP bundle. Everything runs in your browser.</p>
+<h3>How to use it</h3>
+<ol>
+<li>Click <b>Sample</b> to see how it works, or <b>Import .json</b>, <b>Paste</b>, or drop your file on the Manuscript box.</li>
+<li>In the chapter list, drag to reorder, include or exclude chapters, and edit titles.</li>
+<li>Use the design panel to set trim size, paper, typeface, text size and margins. The proof updates live.</li>
+<li>Check the page proof and the cover and spine view, and read the preflight notes.</li>
+<li>Choose <b>DOCX</b>, <b>PDF</b> or <b>KDP</b> and click <b>Export</b>.</li>
+</ol>
+<h3>Manuscript JSON format</h3>
+<pre>{
+  "book_metadata": {
+    "title": "My Novel",
+    "subtitle": "A Novel",
+    "author": "Your Name",
+    "blurb": "Back-cover description",
+    "tropes": ["Slow burn", "Found family"],
+    "setting": "Where and when the story happens"
+  },
+  "characters": [
+    { "name": "Ana", "role": "Protagonist",
+      "core_wound_or_flaw": "...", "desire": "..." }
+  ],
+  "chapters": [
+    { "chapter_number": 1, "chapter_title": "Chapter title",
+      "pov_character": "Ana",
+      "content": "First paragraph.\n\nSecond paragraph." }
+  ]
+}</pre>
+<h3>What the exports contain</h3>
+<ul>
+<li><b>DOCX:</b> an editable manuscript with styles, mirrored margins, running heads and drop caps.</li>
+<li><b>PDF:</b> the typeset interior, ready for print.</li>
+<li><b>KDP bundle (.zip):</b> interior PDF, manuscript DOCX, source JSON, cover template (SVG) with spine and bleed, cover dimensions, KDP metadata, description, keywords and a preflight checklist.</li>
+</ul>
+<h3>Frequently asked questions</h3>
+<details><summary>Can I use this to format a book for Amazon KDP?</summary><p>Yes. The KDP export is a zip with your interior PDF at the chosen trim size, an editable DOCX, a cover template with the correct spine width and bleed, metadata and keyword files, and a preflight checklist with upload steps. Always check the result in KDP's Print Previewer before you publish.</p></details>
+<details><summary>What format does my manuscript need to be in?</summary><p>A JSON file with three parts: book_metadata (title, subtitle, author, blurb, tropes, setting), characters, and chapters. Each chapter has a number, a title, a point-of-view name and its text. Click Sample in the tool to see a complete example, or use Save JSON to download the current manuscript.</p></details>
+<details><summary>Which export should I choose: DOCX, PDF or KDP?</summary><p>Use PDF for printing, DOCX if you want to keep editing in Word (Word repaginates when it opens the file), and KDP when you are ready to publish a paperback and want everything in one bundle.</p></details>
+<details><summary>Is my manuscript uploaded to a server?</summary><p>No. Typesetting and export happen in your browser. Your manuscript and design settings are kept in this browser only, so clearing site data removes them. Use Save JSON to keep your own copy. Typefaces are loaded from a font network, so you need an internet connection.</p></details>
+<details><summary>Which book sizes are supported?</summary><p>Ten trim sizes from 5 × 8 in to 8.5 × 11 in, including 5.5 × 8.5 in trade and 6 × 9 in standard novel, on white or cream paper. The spine width is calculated from the page count and paper.</p></details>
+</div>
 <div id="toasts"></div>
 <div id="modalRoot"></div>
 <div id="veil">
@@ -2037,6 +2105,15 @@ function bind(){
  setTimeout(()=>{$("veil").classList.add("gone");setTimeout(()=>{const v=$("veil");if(v)v.remove();},600);},260);
  setTimeout(()=>{if($("veil")){$("veil").classList.add("gone");setTimeout(()=>{const v=$("veil");if(v)v.remove();},600);}},4200);
  setTimeout(()=>toast("Sample manuscript set · drop your own JSON to replace it","ok"),1200);
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById("aboutBtn"),c=document.getElementById("aboutContent");
+  if(!b||!c)return;
+  b.addEventListener("click",function(){
+    if(typeof modal==="function")modal("How it works & FAQ",c.innerHTML,[{l:"Close",cls:"primary"}]);
+  });
 })();
 </script>
 </body>
