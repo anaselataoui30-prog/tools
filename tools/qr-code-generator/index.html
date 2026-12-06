@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Generator – Free QR Codes for Links, WiFi, WhatsApp & More</title>
+  <meta name="description" content="Free QR code generator. Create QR codes for links, text, WiFi, WhatsApp, email, phone and contacts. Download as PNG or SVG. No signup, no expiry, no watermark.">
+  <link rel="canonical" href="https://toolsforyou.pages.dev/tools/qr-code-generator/">
+  <meta property="og:title" content="QR Code Generator – Free QR Codes for Links, WiFi, WhatsApp & More">
+  <meta property="og:description" content="Create QR codes for links, WiFi, WhatsApp, contacts and more. Download PNG or SVG. Free, with no signup or expiry.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Are these QR codes free, and do they expire?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Yes, they are free and never expire. The QR code contains your data directly, it is not a redirect link through our server, so it keeps working forever."}},
+      {"@type": "Question", "name": "How do I make a WiFi QR code?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Choose the WiFi tab, enter your network name and password, pick the security type (usually WPA) and download the code. Guests can scan it with their phone camera to join without typing the password."}},
+      {"@type": "Question", "name": "Which error correction level should I choose?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Medium is fine for most uses. Choose High if the code will be printed on something that can get scratched or dirty. Higher levels make the code denser, so it needs more space to stay scannable."}},
+      {"@type": "Question", "name": "What size should I print a QR code?",
+       "acceptedAnswer": {"@type": "Answer", "text": "At least 2 cm by 2 cm (about 0.8 inches) for close scanning, and larger for posters. Always keep a quiet white border around the code and use dark code on a light background."}},
+      {"@type": "Question", "name": "Is my data sent to a server?",
+       "acceptedAnswer": {"@type": "Answer", "text": "No. The QR code is generated entirely in your browser, so your links, WiFi passwords and contact details never leave your device."}}
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --text: #1b1b1f; --muted: #62626b;
+      --border: #e3e3e0; --accent: #2f6fed; --accent-soft: #e8efff;
+      --warn: #c0392b; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114; --surface: #1b1b20; --text: #ececf1; --muted: #9a9aa5;
+        --border: #2c2c33; --accent: #6b9bff; --accent-soft: #1f2a44; --warn: #ff7b6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+    .topnav { padding: 16px 0 0; font-size: 0.9rem; }
+    .topnav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 20px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab { font: inherit; font-size: 0.9rem; padding: 6px 14px; color: var(--text); cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+    .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    .field.check label { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.95rem; }
+    input[type=text], input[type=tel], input[type=email], input[type=url], textarea, select {
+      width: 100%; padding: 9px 11px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    details.adv { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 12px; }
+    details.adv summary { cursor: pointer; font-weight: 600; margin-bottom: 12px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    input[type=color] { width: 100%; height: 38px; padding: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+
+    .preview { text-align: center; position: sticky; top: 12px; }
+    .qrbox { display: flex; align-items: center; justify-content: center; min-height: 268px; padding: 8px; margin-bottom: 12px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+    canvas { max-width: 100%; height: auto; display: block; image-rendering: pixelated; }
+    .placeholder { color: #62626b; font-size: 0.92rem; padding: 20px; }
+    .info { color: var(--muted); font-size: 0.82rem; margin: 0 0 10px; }
+    .dl { display: flex; gap: 8px; }
+    .dl button { flex: 1; font: inherit; font-size: 0.9rem; padding: 9px 12px; color: var(--text); cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+    .dl button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .dl button:disabled { opacity: 0.5; cursor: default; }
+    .error { color: var(--warn); font-size: 0.9rem; margin: 0 0 10px; }
+    .tip { font-size: 0.82rem; color: var(--warn); margin: 8px 0 0; }
+    [hidden] { display: none !important; }
+
+    h2 { font-size: 1.2rem; margin: 30px 0 10px; }
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+    details.faq summary { cursor: pointer; font-weight: 600; }
+    details.faq p { margin: 8px 0 0; color: var(--muted); }
+    ol { padding-left: 20px; } li { margin-bottom: 4px; }
+    footer { margin-top: 40px; border-top: 1px solid var(--border); padding: 20px 0 32px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav"><a href="../../">← All tools</a></nav>
+    <h1>QR Code Generator</h1>
+    <p class="lead">Create free QR codes for links, WiFi, WhatsApp, contacts and more. They never expire, and nothing is sent to a server.</p>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="QR code type"></div>
+
+    <div class="layout">
+      <section class="panel">
+        <div id="fields"></div>
+        <details class="adv">
+          <summary>Customize</summary>
+          <div class="row2">
+            <div class="field"><label for="fg">Code color</label><input type="color" id="fg" value="#000000"></div>
+            <div class="field"><label for="bg">Background</label><input type="color" id="bg" value="#ffffff"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="size">Image size</label>
+              <select id="size">
+                <option value="300">Small (300 px)</option>
+                <option value="600" selected>Medium (600 px)</option>
+                <option value="1000">Large (1000 px)</option>
+                <option value="2000">Print (2000 px)</option>
+              </select></div>
+            <div class="field"><label for="ecl">Error correction</label>
+              <select id="ecl">
+                <option value="0">Low (7%)</option>
+                <option value="1" selected>Medium (15%)</option>
+                <option value="2">Quartile (25%)</option>
+                <option value="3">High (30%)</option>
+              </select></div>
+          </div>
+          <div class="field"><label for="margin">White border (modules)</label>
+            <select id="margin">
+              <option value="0">None</option><option value="2">Small</option>
+              <option value="4" selected>Standard (recommended)</option><option value="6">Large</option>
+            </select></div>
+        </details>
+      </section>
+
+      <aside class="panel preview">
+        <div class="qrbox" id="qrbox">
+          <span class="placeholder" id="placeholder">Enter your details to create a QR code.</span>
+          <canvas id="canvas" hidden aria-label="Generated QR code"></canvas>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="info" id="info" aria-live="polite"></p>
+        <div class="dl">
+          <button type="button" id="dlPng" class="primary" disabled>Download PNG</button>
+          <button type="button" id="dlSvg" disabled>Download SVG</button>
+        </div>
+        <p class="tip" id="tip" hidden>Low contrast: use a dark code on a light background, or phones may not scan it.</p>
+      </aside>
+    </div>
+
+    <h2>How to make a QR code</h2>
+    <ol>
+      <li>Pick what the code should do: open a link, join WiFi, start a WhatsApp chat and so on.</li>
+      <li>Fill in the details. The QR code updates as you type.</li>
+      <li>Test it by scanning with your phone camera before you print or share it.</li>
+      <li>Download it as a PNG for screens and documents, or as an SVG for printing at any size.</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <details class="faq"><summary>Are these QR codes free, and do they expire?</summary>
+      <p>Yes, they are free and never expire. The QR code contains your data directly, it is not a redirect link through our server, so it keeps working forever.</p></details>
+    <details class="faq"><summary>How do I make a WiFi QR code?</summary>
+      <p>Choose the WiFi tab, enter your network name and password, pick the security type (usually WPA) and download the code. Guests can scan it with their phone camera to join without typing the password.</p></details>
+    <details class="faq"><summary>Which error correction level should I choose?</summary>
+      <p>Medium is fine for most uses. Choose High if the code will be printed on something that can get scratched or dirty. Higher levels make the code denser, so it needs more space to stay scannable.</p></details>
+    <details class="faq"><summary>What size should I print a QR code?</summary>
+      <p>At least 2 cm by 2 cm (about 0.8 inches) for close scanning, and larger for posters. Always keep a quiet white border around the code and use dark code on a light background.</p></details>
+    <details class="faq"><summary>Is my data sent to a server?</summary>
+      <p>No. The QR code is generated entirely in your browser, so your links, WiFi passwords and contact details never leave your device.</p></details>
+
+    <footer>
+      <a href="../../">Browse more free tools</a> · All tools run in your browser.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= QR encoder (byte mode, versions 1-40) ================= */
+      var ECC_PER_BLOCK = [
+        [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+        [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+        [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+        [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]
+      ];
+      var NUM_BLOCKS = [
+        [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+        [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+        [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+        [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]
+      ];
+      var FORMAT_BITS = [1, 0, 3, 2]; // L, M, Q, H
+
+      function rawModules(ver) {
+        var r = (16 * ver + 128) * ver + 64;
+        if (ver >= 2) { var n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; if (ver >= 7) r -= 36; }
+        return r;
+      }
+      function dataCodewords(ver, ecl) {
+        return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ecl][ver] * NUM_BLOCKS[ecl][ver];
+      }
+
+      function gfMul(x, y) {
+        var z = 0;
+        for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+        return z;
+      }
+      function rsDivisor(degree) {
+        var res = []; for (var i = 0; i < degree; i++) res.push(0);
+        res[degree - 1] = 1;
+        var root = 1;
+        for (var a = 0; a < degree; a++) {
+          for (var j = 0; j < degree; j++) {
+            res[j] = gfMul(res[j], root);
+            if (j + 1 < degree) res[j] ^= res[j + 1];
+          }
+          root = gfMul(root, 2);
+        }
+        return res;
+      }
+      function rsRemainder(data, divisor) {
+        var res = divisor.map(function () { return 0; });
+        data.forEach(function (b) {
+          var factor = b ^ res.shift();
+          res.push(0);
+          divisor.forEach(function (coef, i) { res[i] ^= gfMul(coef, factor); });
+        });
+        return res;
+      }
+
+      function appendBits(arr, val, len) { for (var i = len - 1; i >= 0; i--) arr.push((val >>> i) & 1); }
+
+      function buildCodewords(bytes, ecl) {
+        var ver, capBits;
+        for (ver = 1; ver <= 40; ver++) {
+          var ccBits = ver <= 9 ? 8 : 16;
+          capBits = dataCodewords(ver, ecl) * 8;
+          if (4 + ccBits + bytes.length * 8 <= capBits) break;
+        }
+        if (ver > 40) return null;
+        var bits = [];
+        appendBits(bits, 4, 4);
+        appendBits(bits, bytes.length, ver <= 9 ? 8 : 16);
+        bytes.forEach(function (b) { appendBits(bits, b, 8); });
+        appendBits(bits, 0, Math.min(4, capBits - bits.length));
+        appendBits(bits, 0, (8 - bits.length % 8) % 8);
+        for (var pad = 0xEC; bits.length < capBits; pad ^= 0xEC ^ 0x11) appendBits(bits, pad, 8);
+        var data = [];
+        for (var i = 0; i < bits.length; i += 8) {
+          var v = 0; for (var k = 0; k < 8; k++) v = (v << 1) | bits[i + k];
+          data.push(v);
+        }
+        return { ver: ver, data: data };
+      }
+
+      function addEccInterleave(data, ver, ecl) {
+        var nb = NUM_BLOCKS[ecl][ver], eccLen = ECC_PER_BLOCK[ecl][ver];
+        var raw = Math.floor(rawModules(ver) / 8);
+        var shortBlocks = nb - raw % nb, shortLen = Math.floor(raw / nb);
+        var blocks = [], div = rsDivisor(eccLen);
+        for (var i = 0, k = 0; i < nb; i++) {
+          var dat = data.slice(k, k + shortLen - eccLen + (i < shortBlocks ? 0 : 1));
+          k += dat.length;
+          var ecc = rsRemainder(dat, div);
+          if (i < shortBlocks) dat.push(0);
+          blocks.push(dat.concat(ecc));
+        }
+        var out = [];
+        for (var c = 0; c < blocks[0].length; c++) {
+          blocks.forEach(function (b, j) {
+            if (c !== shortLen - eccLen || j >= shortBlocks) out.push(b[c]);
+          });
+        }
+        return out;
+      }
+
+      function alignPositions(ver) {
+        if (ver === 1) return [];
+        var n = Math.floor(ver / 7) + 2;
+        var step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+        var res = [6];
+        for (var pos = ver * 4 + 10; res.length < n; pos -= step) res.splice(1, 0, pos);
+        return res;
+      }
+
+      function penaltyScore(m, size) {
+        var p = 0, dark = 0, lines = [], x, y;
+        for (y = 0; y < size; y++) {
+          var r = '', c = '';
+          for (x = 0; x < size; x++) { r += m[y][x] ? '1' : '0'; c += m[x][y] ? '1' : '0'; if (m[y][x]) dark++; }
+          lines.push(r, c);
+        }
+        lines.forEach(function (s) {
+          var run = 1;
+          for (var i = 1; i <= s.length; i++) {
+            if (i < s.length && s[i] === s[i - 1]) run++;
+            else { if (run >= 5) p += 3 + run - 5; run = 1; }
+          }
+          ['10111010000', '00001011101'].forEach(function (pat) {
+            var at = s.indexOf(pat);
+            while (at !== -1) { p += 40; at = s.indexOf(pat, at + 1); }
+          });
+        });
+        for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
+          var v = m[y][x];
+          if (v === m[y][x + 1] && v === m[y + 1][x] && v === m[y + 1][x + 1]) p += 3;
+        }
+        var total = size * size;
+        p += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+        return p;
+      }
+
+      function maskFn(mask, x, y) {
+        switch (mask) {
+          case 0: return (x + y) % 2 === 0;
+          case 1: return y % 2 === 0;
+          case 2: return x % 3 === 0;
+          case 3: return (x + y) % 3 === 0;
+          case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+          case 5: return x * y % 2 + x * y % 3 === 0;
+          case 6: return (x * y % 2 + x * y % 3) % 2 === 0;
+          default: return ((x + y) % 2 + x * y % 3) % 2 === 0;
+        }
+      }
+
+      // Returns { size, modules } or null if the data is too long.
+      function makeQr(bytes, ecl) {
+        var cw = buildCodewords(bytes, ecl);
+        if (!cw) return null;
+        var ver = cw.ver, size = ver * 4 + 17;
+        var all = addEccInterleave(cw.data, ver, ecl);
+        var mod = [], fn = [], i, j, x, y;
+        for (y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+        function setFn(x, y, dark) { mod[y][x] = dark; fn[y][x] = true; }
+
+        for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+        [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) {
+          for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+            var xx = c[0] + dx, yy = c[1] + dy;
+            if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, Math.max(Math.abs(dx), Math.abs(dy)) !== 2 && Math.max(Math.abs(dx), Math.abs(dy)) !== 4);
+          }
+        });
+        var ap = alignPositions(ver), na = ap.length;
+        for (i = 0; i < na; i++) for (j = 0; j < na; j++) {
+          if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+          for (var ay = -2; ay <= 2; ay++) for (var ax = -2; ax <= 2; ax++)
+            setFn(ap[i] + ax, ap[j] + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+        }
+
+        function drawFormat(mask) {
+          var d = (FORMAT_BITS[ecl] << 3) | mask, rem = d, k;
+          for (k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+          var bits = ((d << 10) | rem) ^ 0x5412;
+          var b = function (n) { return ((bits >>> n) & 1) !== 0; };
+          for (k = 0; k <= 5; k++) setFn(8, k, b(k));
+          setFn(8, 7, b(6)); setFn(8, 8, b(7)); setFn(7, 8, b(8));
+          for (k = 9; k < 15; k++) setFn(14 - k, 8, b(k));
+          for (k = 0; k < 8; k++) setFn(size - 1 - k, 8, b(k));
+          for (k = 8; k < 15; k++) setFn(8, size - 15 + k, b(k));
+          setFn(8, size - 8, true);
+        }
+        drawFormat(0); // reserve the format areas
+        if (ver >= 7) {
+          var rem = ver;
+          for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+          var vb = (ver << 12) | rem;
+          for (i = 0; i < 18; i++) {
+            var col = ((vb >>> i) & 1) !== 0, a = size - 11 + i % 3, b2 = Math.floor(i / 3);
+            setFn(a, b2, col); setFn(b2, a, col);
+          }
+        }
+
+        var bi = 0;
+        for (var right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+            x = right - j;
+            y = (((right + 1) & 2) === 0) ? size - 1 - vert : vert;
+            if (!fn[y][x] && bi < all.length * 8) { mod[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; }
+          }
+        }
+
+        var best = -1, bestPen = Infinity;
+        function applyMask(mask) {
+          for (var yy = 0; yy < size; yy++) for (var xx = 0; xx < size; xx++)
+            if (!fn[yy][xx] && maskFn(mask, xx, yy)) mod[yy][xx] = !mod[yy][xx];
+        }
+        for (var mk = 0; mk < 8; mk++) {
+          applyMask(mk); drawFormat(mk);
+          var pen = penaltyScore(mod, size);
+          if (pen < bestPen) { bestPen = pen; best = mk; }
+          applyMask(mk); // undo
+        }
+        applyMask(best); drawFormat(best);
+        return { size: size, modules: mod, version: ver };
+      }
+
+      /* ================= UI ================= */
+      var $ = function (id) { return document.getElementById(id); };
+      var enc = new TextEncoder();
+
+      var TYPES = [
+        { id: 'url', label: 'Link / Text', fields: [
+            { id: 'text', label: 'Link or text', kind: 'textarea', ph: 'https://example.com' }],
+          build: function (v) { return v.text.trim(); } },
+        { id: 'wifi', label: 'WiFi', fields: [
+            { id: 'ssid', label: 'Network name (SSID)', kind: 'text' },
+            { id: 'pass', label: 'Password', kind: 'text' },
+            { id: 'sec', label: 'Security', kind: 'select', options: [['WPA', 'WPA / WPA2 / WPA3'], ['WEP', 'WEP'], ['nopass', 'No password']] },
+            { id: 'hidden', label: 'Hidden network', kind: 'check' }],
+          build: function (v) {
+            if (!v.ssid) return '';
+            var esc = function (s) { return s.replace(/([\\;,:"])/g, '\\$1'); };
+            return 'WIFI:T:' + v.sec + ';S:' + esc(v.ssid) + ';' + (v.sec !== 'nopass' ? 'P:' + esc(v.pass) + ';' : '') + (v.hidden ? 'H:true;' : '') + ';';
+          } },
+        { id: 'whatsapp', label: 'WhatsApp', fields: [
+            { id: 'num', label: 'Phone number with country code', kind: 'tel', ph: '212612345678' },
+            { id: 'msg', label: 'Pre-filled message (optional)', kind: 'textarea' }],
+          build: function (v) {
+            var d = v.num.replace(/\D/g, '');
+            return d ? 'https://wa.me/' + d + (v.msg.trim() ? '?text=' + encodeURIComponent(v.msg.trim()) : '') : '';
+          } },
+        { id: 'email', label: 'Email', fields: [
+            { id: 'to', label: 'Email address', kind: 'email', ph: 'name@example.com' },
+            { id: 'subject', label: 'Subject (optional)', kind: 'text' },
+            { id: 'body', label: 'Message (optional)', kind: 'textarea' }],
+          build: function (v) {
+            if (!v.to.trim()) return '';
+            var q = [];
+            if (v.subject) q.push('subject=' + encodeURIComponent(v.subject));
+            if (v.body) q.push('body=' + encodeURIComponent(v.body));
+            return 'mailto:' + v.to.trim() + (q.length ? '?' + q.join('&') : '');
+          } },
+        { id: 'phone', label: 'Phone', fields: [
+            { id: 'num', label: 'Phone number', kind: 'tel', ph: '+212612345678' }],
+          build: function (v) { var n = v.num.replace(/[^\d+]/g, ''); return n ? 'tel:' + n : ''; } },
+        { id: 'sms', label: 'SMS', fields: [
+            { id: 'num', label: 'Phone number', kind: 'tel', ph: '+212612345678' },
+            { id: 'msg', label: 'Message (optional)', kind: 'textarea' }],
+          build: function (v) { var n = v.num.replace(/[^\d+]/g, ''); return n ? 'SMSTO:' + n + ':' + v.msg : ''; } },
+        { id: 'contact', label: 'Contact card', fields: [
+            { id: 'first', label: 'First name', kind: 'text' },
+            { id: 'last', label: 'Last name', kind: 'text' },
+            { id: 'tel', label: 'Phone', kind: 'tel' },
+            { id: 'mail', label: 'Email', kind: 'email' },
+            { id: 'org', label: 'Company (optional)', kind: 'text' },
+            { id: 'site', label: 'Website (optional)', kind: 'text' }],
+          build: function (v) {
+            if (!v.first && !v.last) return '';
+            var e = function (s) { return s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'); };
+            var l = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + e(v.last) + ';' + e(v.first) + ';;;', 'FN:' + e((v.first + ' ' + v.last).trim())];
+            if (v.org) l.push('ORG:' + e(v.org));
+            if (v.tel) l.push('TEL:' + v.tel);
+            if (v.mail) l.push('EMAIL:' + v.mail);
+            if (v.site) l.push('URL:' + v.site);
+            l.push('END:VCARD');
+            return l.join('\n');
+          } }
+      ];
+
+      var current = TYPES[0], inputs = {}, last = null;
+
+      function renderTabs() {
+        var tabs = $('tabs');
+        TYPES.forEach(function (t) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'tab'; b.textContent = t.label; b.setAttribute('role', 'tab'); b.dataset.id = t.id;
+          b.addEventListener('click', function () { current = t; renderFields(); update(); });
+          tabs.appendChild(b);
+        });
+      }
+
+      function renderFields() {
+        Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', b.dataset.id === current.id); });
+        var box = $('fields'); box.textContent = ''; inputs = {};
+        current.fields.forEach(function (f) {
+          var wrap = document.createElement('div'); wrap.className = 'field' + (f.kind === 'check' ? ' check' : '');
+          var label = document.createElement('label'); var el;
+          if (f.kind === 'textarea') el = document.createElement('textarea');
+          else if (f.kind === 'select') {
+            el = document.createElement('select');
+            f.options.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; el.appendChild(op); });
+          } else { el = document.createElement('input'); el.type = f.kind === 'check' ? 'checkbox' : f.kind; }
+          el.id = 'f_' + f.id; if (f.ph) el.placeholder = f.ph;
+          if (f.kind === 'text' || f.kind === 'textarea') el.autocomplete = 'off';
+          el.addEventListener('input', update); el.addEventListener('change', update);
+          inputs[f.id] = el;
+          if (f.kind === 'check') { label.appendChild(el); label.appendChild(document.createTextNode(f.label)); wrap.appendChild(label); }
+          else { label.htmlFor = el.id; label.textContent = f.label; wrap.appendChild(label); wrap.appendChild(el); }
+          box.appendChild(wrap);
+        });
+        if (current.id === 'wifi') {
+          inputs.sec.addEventListener('change', function () { inputs.pass.disabled = inputs.sec.value === 'nopass'; });
+        }
+      }
+
+      function values() {
+        var v = {};
+        current.fields.forEach(function (f) { v[f.id] = f.kind === 'check' ? inputs[f.id].checked : inputs[f.id].value; });
+        return v;
+      }
+
+      function luminance(hex) {
+        var c = [1, 3, 5].map(function (i) {
+          var s = parseInt(hex.substr(i, 2), 16) / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      }
+
+      function update() {
+        var text = current.build(values());
+        var canvas = $('canvas'), ok = false;
+        $('error').hidden = true;
+        if (!text) {
+          last = null; canvas.hidden = true; $('placeholder').hidden = false; $('info').textContent = '';
+        } else {
+          var qr = makeQr(enc.encode(text), parseInt($('ecl').value, 10));
+          if (!qr) {
+            last = null; canvas.hidden = true; $('placeholder').hidden = false; $('info').textContent = '';
+            $('error').textContent = 'Too much data for a QR code. Shorten the text or lower the error correction.'; $('error').hidden = false;
+          } else {
+            var margin = parseInt($('margin').value, 10), target = parseInt($('size').value, 10);
+            var total = qr.size + margin * 2, scale = Math.max(1, Math.floor(target / total));
+            var px = total * scale, fg = $('fg').value, bg = $('bg').value;
+            canvas.width = px; canvas.height = px;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, px, px);
+            ctx.fillStyle = fg;
+            for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++)
+              if (qr.modules[y][x]) ctx.fillRect((x + margin) * scale, (y + margin) * scale, scale, scale);
+            canvas.style.width = Math.min(px, 268) + 'px';
+            canvas.hidden = false; $('placeholder').hidden = true;
+            $('info').textContent = px + ' × ' + px + ' px · ' + qr.size + ' × ' + qr.size + ' modules';
+            last = { qr: qr, margin: margin, fg: fg, bg: bg, text: text };
+            ok = true;
+          }
+        }
+        $('dlPng').disabled = $('dlSvg').disabled = !ok;
+        var lo = Math.min(luminance($('fg').value), luminance($('bg').value)), hi = Math.max(luminance($('fg').value), luminance($('bg').value));
+        var lowContrast = (hi + 0.05) / (lo + 0.05) < 3 || luminance($('fg').value) > luminance($('bg').value);
+        $('tip').hidden = !(ok && lowContrast);
+      }
+
+      function save(href, name) {
+        var a = document.createElement('a'); a.href = href; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      $('dlPng').addEventListener('click', function () {
+        if (!last) return;
+        $('canvas').toBlob(function (blob) {
+          var url = URL.createObjectURL(blob); save(url, 'qr-code.png');
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }, 'image/png');
+      });
+      $('dlSvg').addEventListener('click', function () {
+        if (!last) return;
+        var q = last.qr, m = last.margin, total = q.size + m * 2, d = [];
+        for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++)
+          if (q.modules[y][x]) d.push('M' + (x + m) + ' ' + (y + m) + 'h1v1h-1z');
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" width="' + total * 10 + '" height="' + total * 10 + '" shape-rendering="crispEdges">' +
+          '<rect width="' + total + '" height="' + total + '" fill="' + last.bg + '"/><path d="' + d.join('') + '" fill="' + last.fg + '"/></svg>';
+        var url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        save(url, 'qr-code.svg'); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      ['fg', 'bg', 'size', 'ecl', 'margin'].forEach(function (id) { $(id).addEventListener('input', update); $(id).addEventListener('change', update); });
+      renderTabs(); renderFields(); update();
+    })();
+  </script>
+</body>
+</html>
